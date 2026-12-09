@@ -5,6 +5,7 @@ https://rooster-ninja.github.io/simulations/
 
 | Simulation | Link |
 | --- | --- |
+| Celestial sphere, frozen at J2000.0 | [celestial-sphere-j2000/](https://rooster-ninja.github.io/simulations/celestial-sphere-j2000/) |
 | Moon, Earth's shadow and the gegenschein | [moon-shadow/](https://rooster-ninja.github.io/simulations/moon-shadow/) |
 | Seestar S30 star plate: how big is an arcsecond? | [seestar-star-plate/](https://rooster-ninja.github.io/simulations/seestar-star-plate/) |
 | Plumb line curvature test | [plumb-line-test/](https://rooster-ninja.github.io/simulations/plumb-line-test/) |

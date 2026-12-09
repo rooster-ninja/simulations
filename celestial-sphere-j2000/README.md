@@ -1,0 +1,61 @@
+# Celestial sphere, frozen at J2000.0
+
+Live: https://rooster-ninja.github.io/simulations/celestial-sphere-j2000/
+
+## What it shows
+
+Both poles of the fixed J2000 axis, seen from outside the celestial sphere,
+as two azimuthal-equidistant discs touching at 18h on the equator. The star
+grid never moves; Earth's coastlines turn inside it. A plate-carrée map below
+shows each star's geographic position (GP). From a GPS position the page
+draws the observer's zenith and horizon, hides stars below the horizon, and
+draws GP-to-observer lines.
+
+Every deviation of the real sky of a chosen date from the perfect frozen
+grid is drawn as a red line, anchored at the J2000 position and pointing to
+the deviated one, with its own magnifier. Deflection of the vertical is drawn
+in blue with a separate magnifier.
+
+## How it works
+
+- Frame: J2000 mean equator and equinox. GHA Aries = 280.46061837° +
+  360.98564736629° × D (UT1 days from JD 2451545.0); frozen at 12:00 TT,
+  GHA 280.1941°. GP latitude = Dec, longitude = −GHA.
+- Earth orientation: Rx(−tilt)·Rz(GHA); with errors on,
+  Rx(−tilt)·(N·P)ᵀ·Rz(GHA + equation of the equinoxes).
+- Refraction: Bennett's formula, R′ = cot(h + 7.31/(h + 4.4)), scaled by
+  pressure/1010 hPa and 283/(273 + T °C).
+- Deflection of the vertical: ξ, η from the slope of the EGM96 geoid on a
+  15′ grid at the observer's position (or entered by hand).
+
+## Errors used
+
+Precession (IAU 2006 angles), nutation (main IAU 1980 terms), proper motion
+and parallax (BSC5), annual aberration, diurnal aberration, refraction
+(Bennett), deflection of the vertical (EGM96). Checked against ERFA (pyerfa):
+pole offset 9.06′ on 2026-12-09 07:00 UTC; Vega's GP with all errors within
+0.05′ of ERFA.
+
+## Simplifications
+
+Not yet included: polar motion and UT1−UTC (need IERS data), height-of-eye
+dip, gravitational light deflection (under 0.01″ away from the Sun).
+Nutation is truncated, so it is good to about 1″. The EGM96 15′ grid misses
+local mountain effects on the vertical.
+
+## Presets
+
+Settings are kept in the browser's local storage. "Download presets" saves
+them to a JSON file; "Load presets" reads one back.
+
+## Data and sources
+
+- `data/stars.json`: Yale Bright Star Catalogue, 5th ed. (Hoffleit &
+  Warren 1991), stars to about V 5 plus the 58 navigation stars.
+- `data/icrf3.json`: ICRF3 S/X catalogue, 4,536 sources, 303 defining
+  (Charlot et al. 2020, A&A 644, A159).
+- `data/land.json`: Natural Earth 1:50m land.
+- `data/cons.json`: constellation lines from d3-celestial (Olaf Frohn).
+- `data/dov.txt`: ξ/η from the EGM96 geoid (NIMA 1998), base64 int16 in
+  0.01″, 721 × 1440 grid, 0.25° steps.
+- `scripts/prep.py`: builds the star file from the catalogue download.

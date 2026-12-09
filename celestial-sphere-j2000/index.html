@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Celestial sphere, frozen J2000</title>
+<meta property="og:title" content="Celestial sphere, frozen at J2000.0">
+<meta property="og:description" content="Both celestial poles seen from outside the sphere, Earth turning inside, star GPs on the map, and every deviation from the frozen J2000 grid drawn as an error line.">
+<meta name="theme-color" content="#efe2c6">
+<meta name="claude:search" content="An interactive celestial sphere model of the northern hemisphere frozen at the J2000.0 epoch, viewed from outside above each pole. Earth's coastlines turn inside a fixed star grid; buttons rotate Earth east or west and tilt it north or south, with deviations drawn as red lines. Enter an observer's GPS position to hide stars below the horizon and see Bennett refraction error bars. A world map plots each star's geographic position; constellation lines can be toggled. Similar to a planisphere or a navigator's star finder.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful instrument maker's chart; quiet, exact.
+   IDEA: an 1800s star atlas plate: umber sky discs on parchment, engraved ink labels.
+   PICTURE: the two polar discs touching at the equator, with the plate-carrée chart below.
+   COLOUR and TYPE: warm browns for everything passive; teal (the complement) for anything active or about the observer; vermilion for errors, blue for plumb-line deflection. IM Fell English and EB Garamond.
+   LAYOUT: title, discs with the instrument panel beside them (stacked on phones), then the full-width map. */
+:root{color-scheme:light;--bg:#efe2c6;--panel:#e8d8b4;--line:#b89c68;--ink:#2e2014;--mute:#6b563a;--act:#0e6f7c;--act2:#0a5560;--red:#d4001a;--cyan:#0e6f7c;--blue:#0b4fd8;--btn:#dcc698}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(#f3e8cf,var(--bg) 420px);color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1{font:400 clamp(30px,4.2vw,46px)/1.05 "IM Fell English",Georgia,serif;margin:0 0 8px;text-wrap:balance;letter-spacing:.01em}
+h2{font:400 22px/1.2 "IM Fell English",Georgia,serif;margin:0 0 8px}
+h2 span{font-family:"EB Garamond",Georgia,serif;font-style:italic}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1280px;margin:0 auto}
+.rule{border:0;border-top:3px double var(--line);margin:14px 0 0}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:26px;align-items:start;margin-top:18px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.disc{position:relative;width:100%;aspect-ratio:1;max-width:800px;margin:0 auto}
+.disc canvas{clip-path:circle(50%)}
+.disc canvas,.map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.side{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px;box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px #cdb688}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:0 auto}
+button{font:500 17px "EB Garamond",Georgia,serif;color:var(--ink);background:var(--btn);border:1px solid #9c8050;border-radius:4px;min-height:44px;cursor:pointer;padding:6px 10px;box-shadow:0 1px 0 #fff6dc inset,0 1px 2px rgba(60,40,10,.25)}
+button:hover{background:#d2b984}button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+button small{display:block;font-size:13px;color:var(--mute);line-height:1.1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.bar button{min-height:40px;padding:4px 14px;border-radius:20px}.bar button[aria-pressed=true]{background:var(--act);color:#fff8e6;border-color:var(--act2);box-shadow:none}.bar button.solo[aria-pressed=true]{background:#1f8a4c;border-color:#14612f}
+.seg{display:flex;gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.seg button{min-width:56px}
+.seg button[aria-pressed=true],#bPlay[aria-pressed=true]{background:var(--act);color:#fff8e6;border-color:var(--act2);box-shadow:none}
+#bPlay{background:var(--act);color:#fff8e6;border-color:var(--act2)}#bPlay:hover{background:var(--act2)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:16px}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.red{color:var(--red);font-weight:600}.blue{color:var(--blue);font-weight:600}
+label.t{display:flex;align-items:center;gap:8px;font-size:16px;min-height:34px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--act)}
+input[type=range]{width:100%;accent-color:var(--act)}
+input:read-only{background:#e9dcbc;color:var(--mute)}
+input[type=text],input[type=number],input[type=datetime-local],select{font:17px "EB Garamond",Georgia,serif;font-variant-numeric:lining-nums;color:var(--ink);background:#f7eed8;border:1px solid #9c8050;border-radius:4px;padding:8px 10px;width:100%;min-height:44px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row button{flex:none}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mini label{font-size:14px;color:var(--mute)}
+.err{color:var(--red);font-size:15px;min-height:1em;margin:4px 0 0}
+.map{position:relative;width:100%;aspect-ratio:2/1;margin-top:12px;border:1px solid #7a5f36;outline:3px double var(--line);outline-offset:3px;overflow:hidden}
+.note{color:var(--mute);font-size:15px;margin:10px 0 0}
+details.src{margin-top:14px;color:var(--mute)}details.src summary{cursor:pointer;color:var(--act);font-size:16px;min-height:32px}
+#load{color:var(--mute);font-style:italic}
+.tip{position:absolute;pointer-events:none;background:#2e2014f0;color:#fff4d6;border:1px solid #8a6a3c;border-radius:3px;padding:3px 8px;font-size:15px;white-space:nowrap;display:none;z-index:2}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:20px;height:4px;vertical-align:middle;margin-right:6px;border-radius:1px}
+</style>
+</head>
+<body>
+<div class="band">
+  <p style="margin:0 0 10px"><a href="../" style="color:var(--act)">← All simulations</a></p>
+  <h1>Celestial sphere, frozen at J2000.0</h1>
+  <p class="sub">Both poles of the fixed axis, seen from outside the sphere. The star grid never moves; Earth turns inside it. Each star's GP sits directly under it on the map below. Deviations from the perfect frozen position are drawn in red.</p>
+  <hr class="rule">
+  <p id="load">Loading star catalog, constellations and coastlines…</p>
+  <div class="main">
+    <div>
+      <h2>North and south hemispheres <span style="color:var(--mute);font-weight:400;font-size:16px">top disc looks down from above the north pole; bottom disc looks up from below the south pole; they touch at 18h on the equator</span></h2>
+      <div class="bar" role="toolbar" aria-label="Sky layers"><button type="button" id="tCon" aria-pressed="true">Constellations</button><button type="button" id="tQ" aria-pressed="true">Quasars</button><button type="button" id="tSolo" class="solo" aria-pressed="false">Solo quasars</button><button type="button" id="tHor" aria-pressed="false">Horizon</button><button type="button" id="tErr" aria-pressed="true">Error bars</button></div>
+      <div class="disc" id="discBox"><canvas id="disc" aria-label="North polar view of the celestial sphere with Earth inside"></canvas><div class="tip" id="tip1"></div></div>
+      <div class="disc" id="discBoxS" style="margin-top:-61px"><canvas id="discS" aria-label="South polar view of the celestial sphere with Earth inside"></canvas><div class="tip" id="tip3"></div></div>
+      <div class="key"><span><i style="background:#e0a100"></i>Navigation star</span><span><i style="background:var(--cyan)"></i>Observer, zenith, horizon</span><span><i style="background:var(--red)"></i>Error from perfect</span><span><i style="background:var(--blue)"></i>Deflection of the vertical</span><span><i style="background:#2fbf6a"></i>ICRF3 quasar (◆ defining)</span><span><i style="background:#a58a5c"></i>Constellation</span><span><i style="background:#7a3fd0"></i>CMB axis of evil (×), dipole (○)</span><span><i style="background:#e08a2a"></i>Ecliptic</span></div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h2>Move Earth</h2>
+        <div class="pad">
+          <span></span><button id="bN">North<small>tilt +</small></button><span></span>
+          <button id="bW">West<small>time −</small></button><button id="bR">Reset</button><button id="bE">East<small>time +</small></button>
+          <span></span><button id="bS">South<small>tilt −</small></button><span></span>
+        </div>
+        <div class="seg" id="steps"></div>
+        <div class="row" style="margin-top:10px"><button id="bPlay" style="flex:1" aria-pressed="false">▶ Play</button><select id="iSpd" aria-label="Play speed" style="flex:1"><option value="60">1 min / s</option><option value="600">10 min / s</option><option value="3600" selected>1 hour / s</option><option value="21600">6 hours / s</option><option value="-3600">−1 hour / s</option></select></div>
+        <dl style="margin-top:12px">
+          <dt>GHA Aries (Υ)</dt><dd id="oG"></dd>
+          <dt>UT1</dt><dd id="oT"></dd>
+          <dt>Pole offset</dt><dd id="oD"></dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h2>Observer (GPS)</h2>
+        <form id="fObs" class="row"><input type="text" id="iObs" inputmode="text" placeholder="51.4769, -0.0005" aria-label="Observer latitude, longitude"><button type="submit">Set</button></form>
+        <p class="err" id="eObs"></p>
+        <p class="note" style="margin:0">Decimal degrees or DMS, e.g. 50°27′N 104°37′W. West and south are negative.</p>
+        <label class="t"><input type="checkbox" id="cObs" checked> Show observer</label>
+        <label class="t"><input type="checkbox" id="cHor"> Horizon: hide stars Earth's curve blocks</label>
+        <label class="t"><input type="checkbox" id="cLine" checked> GP to observer lines (yellow stars)</label>
+        <label class="t"><input type="checkbox" id="cRef" checked> Refraction error bars (Bennett)</label>
+        <div class="mini">
+          <div><label for="iEx">Bar scale</label><select id="iEx"><option value="1">×1 true size</option><option value="10">×10</option><option value="30" selected>×30</option><option value="60">×60</option></select></div>
+          <div><label for="iP">Pressure hPa</label><input type="number" id="iP" value="1010" step="1"></div>
+          <div><label for="iTc">Temperature °C</label><input type="number" id="iTc" value="10" step="1"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Errors <span style="color:var(--mute);font-weight:400;font-size:16px">deviations from perfect J2000</span></h2>
+        <div class="row"><input type="datetime-local" id="iDate" step="60" aria-label="Observation date and time, UTC"><button id="bNow" type="button">Now</button></div>
+        <p class="note" style="margin:4px 0 0">Observation date, UTC</p>
+        <label class="t"><input type="checkbox" id="ePre" checked> Precession (pole drifts)</label>
+        <label class="t"><input type="checkbox" id="eNut" checked> Nutation (pole wobbles)</label>
+        <label class="t"><input type="checkbox" id="ePm" checked> Proper motion</label>
+        <label class="t"><input type="checkbox" id="eAb" checked> Annual aberration</label>
+        <label class="t"><input type="checkbox" id="ePx" checked> Annual parallax</label>
+        <label class="t"><input type="checkbox" id="eDab" checked> Diurnal aberration (observer)</label>
+        <label class="t"><input type="checkbox" id="eDov" checked> Deflection of the vertical <span class="blue">(blue bars)</span></label>
+        <div class="mini"><div style="grid-column:1/-1"><label for="iDvSrc">Source</label><select id="iDvSrc"><option value="auto" selected>Automatic from GPS (EGM96 geoid)</option><option value="manual">Manual entry</option></select></div><div><label for="iXi">ξ north–south ″</label><input type="number" id="iXi" value="10" step="0.1"></div><div><label for="iEta">η east–west ″</label><input type="number" id="iEta" value="-5" step="0.1"></div><div><label for="iDk">Deflection magnifier</label><select id="iDk"><option value="0">Off</option><option value="1">×1 true size</option><option value="60">×60</option><option value="600" selected>×600</option><option value="3600">×3600</option><option value="36000">×36000</option></select></div></div>
+        <p class="note" style="margin:4px 0 0">Plumb line minus ellipsoid normal at the observer. Usually under 10″, up to about 1′ in mountains. Automatic: computed for the observer's GPS position from the slope of the EGM96 geoid (15′ grid, about 30 to 55 km detail). It catches regional values but not local mountain effects, which can add tens of arcseconds; switch to manual to enter surveyed values (NGS DEFLEC, EGM2008).</p>
+        <div class="mini"><div><label for="iEk">Error magnifier (red)</label><select id="iEk"><option value="0">Off</option><option value="1">×1 true size</option><option value="60" selected>×60</option><option value="600">×600</option><option value="3600">×3600</option></select></div></div>
+        <dl style="margin-top:10px"><dt>Pole off fixed axis</dt><dd id="oPole"></dd></dl>
+        <p class="note" style="margin:6px 0 0">Not yet included: polar motion and UT1−UTC (need IERS data), light deflection (under 0.01″ away from the Sun).</p>
+      </div>
+      <div class="card" id="info"></div>
+      <div class="card">
+        <h2>Display</h2>
+        <label class="t">Faintest star <span id="magV" style="margin-left:auto"></span></label>
+        <input type="range" id="mag" min="1" max="5" step="0.5" value="3.5" aria-label="Faintest star magnitude">
+        <label class="t"><input type="checkbox" id="cGP" checked> GP coordinates (selected star on the sky, yellow stars on the map)</label>
+        <label class="t"><input type="checkbox" id="cCon" checked> Constellations</label>
+        <div class="mini" style="margin:4px 0 6px"><div style="grid-column:1/-1"><label for="iQ">ICRF3 quasars <span style="color:#1f8a4c;font-weight:600">(green)</span></label><div class="row"><select id="iQ"><option value="0">Off</option><option value="1" selected>303 defining sources</option><option value="2">All 4,536 sources</option></select><button id="bSolo" type="button" aria-pressed="false">Solo</button></div></div></div>
+        <label class="t"><input type="checkbox" id="cEvil" checked> CMB axis of evil and dipole (both ends)</label>
+        <label class="t"><input type="checkbox" id="cEcl" checked> Ecliptic</label>
+        <label class="t"><input type="checkbox" id="cLand" checked> Earth coastlines in sky view</label>
+        <label class="t"><input type="checkbox" id="cLab" checked> Navigation star names</label>
+        <label class="t"><input type="checkbox" id="cAll"> GPs of all stars on map</label>
+        <p class="note" style="margin:8px 0 6px">Your settings are saved in this browser and come back next time. Download them to keep a copy or move them to another browser.</p><div class="row" style="gap:8px;margin-bottom:8px"><button id="bDl" type="button" style="flex:1">Download presets</button><button id="bUl" type="button" style="flex:1">Load presets</button><input id="fUl" type="file" accept=".json,application/json" hidden></div><p class="note" id="eUl" style="margin:0 0 6px"></p><button id="bDef" type="button" style="width:100%">Reset all settings to defaults</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="band" style="padding-top:0">
+  <h2>Earth map with star GPs</h2>
+  <p class="sub">Natural Earth 1:50m coastlines, plate carrée. Gold dots are navigation star GPs (lat = δ, lon = −GHA). The teal ring is the edge of what the observer can see: a star is above the horizon when its GP lies inside it (90° plus refraction at the horizon). Red bars are errors; refraction bars run from each true GP toward the observer: refraction lifts a star, which moves its apparent GP closer by the refraction angle (1′ = 1 nmi), drawn at the bar scale. Teal lines are the great circles from each visible yellow star's GP to the observer; their length in nautical miles is 60 × the star's zenith distance (90° − altitude).</p>
+  <div class="map" id="mapBox"><canvas id="map" aria-label="World map with star geographic positions"></canvas><div class="tip" id="tip2"></div></div>
+  <details class="src"><summary>Sources and method</summary><p class="note">Star positions: Yale Bright Star Catalogue 5th ed., J2000. Constellation lines: d3-celestial (Olaf Frohn), J2000. Quasars: ICRF3 S/X catalogue, Charlot et al. 2020, A&A 644, A159 (4,536 sources, 303 defining), positions at epoch 2015.0 in the ICRS, which the J2000 grid matches to about 0.02″; quasars show no measurable proper motion, so they never get error bars. CMB axis of evil: quadrupole/octopole alignment at galactic (l,b) ≈ (−100°, 60°), Land & Magueijo 2005 (arXiv astro-ph/0502237); CMB dipole (l,b) = (264.021°, 48.253°), Planck 2018; both converted to J2000 RA/Dec. Errors: IAU 2006 precession, IAU 1980 nutation (main terms, about 0.5″), BSC5 proper motion and parallax, annual aberration (κ = 20.49552″, circular orbit), diurnal aberration 0.32″ cos φ. Deflection of the vertical tilts the observer's zenith by ξ (north) and η (east); in automatic mode they are ξ = −(1/R)∂N/∂φ and η = −(1/(R cos φ))∂N/∂λ from the EGM96 geoid height N (NGA 15′ grid, via the egm96-universal package), bilinearly interpolated at the GPS position. GPS latitude is geodetic (ellipsoid normal), so the zenith already follows it; the geocentric-latitude difference (WGS84, up to 11.5′) is shown for reference only. Rotation: GHA Υ = 280.46061837° + 360.98564736629° × D (D = UT1 days from JD 2451545.0). Refraction: Bennett, R′ = cot(hₐ + 7.31/(hₐ + 4.4)) × (P/1010) × (283/(273 + T)), solved for apparent altitude; bars run from the true (perfect) position toward the apparent one, scaled by the bar scale. Horizon is the sea-level geometric horizon plus refraction; height-of-eye dip is not yet included. North/South tilts Earth about the 6h–18h axis of the fixed grid; the side facing the bottom of the disc (18h) moves north.</p></details>
+</div>
+<script>
+{
+const D2R=Math.PI/180,R2D=180/Math.PI,SID=360.98564736629;
+const G0=280.46061837-SID*63.8/86400; // 2000-01-01 12:00 TT, dT 63.8 s
+const S={G:G0,tilt:0,step:1,sel:null,mag:4,land:true,lab:true,all:false,gp:true,con:false,obs:{lat:90,lon:-90},showObs:true,q:1,evil:true,ecl:true,line:true,hor:true,ref:true,ex:30,P:1010,T:10};
+try{const o=JSON.parse(localStorage.getItem('northsky-obs'));if(o&&isFinite(o.lat)&&isFinite(o.lon))S.obs=o}catch(e){}
+// CMB directions, J2000 RA/Dec (converted from galactic): axis of evil l=2,3 at (l,b)=(-100,60) [Land & Magueijo 2005]; Planck 2018 dipole (264.021, 48.253)
+const EVIL=[{n:'Axis of evil',ra:172.899,de:3.961},{n:'Axis of evil (opposite end)',ra:352.899,de:-3.961},{n:'CMB dipole (toward)',ra:167.942,de:-6.944},{n:'CMB dipole (away)',ra:347.942,de:6.944}];
+let QSO=[];
+let stars=[],cons=[],landV=null,landIdx=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=a=>((a%360)+360)%360, wrap=a=>{a=norm(a);return a>180?a-360:a};
+function dms(a,pos,neg){const s=a<0?neg:pos;a=Math.abs(a);let d=Math.floor(a),m=(a-d)*60;if(m>=59.95){d++;m=0}return d+'° '+m.toFixed(1).padStart(4,'0')+'′ '+s}
+const shortLL=(lat,lon)=>Math.abs(lat).toFixed(1)+'°'+(lat<0?'S':'N')+' '+Math.abs(wrap(lon)).toFixed(1)+'°'+(wrap(lon)<0?'W':'E');
+function hms(deg){let h=norm(deg)/15,H=Math.floor(h),m=(h-H)*60,M=Math.floor(m),s=(m-M)*60;return H+'h '+String(M).padStart(2,'0')+'m '+s.toFixed(1).padStart(4,'0')+'s'}
+// Earth orientation M = Rx(-tilt) · Rz(G): Earth-fixed -> grid
+function mat(tilt=S.tilt){const g=S.G*D2R,t=-tilt*D2R,cg=Math.cos(g),sg=Math.sin(g),ct=Math.cos(t),st=Math.sin(t);
+  return [cg,-sg,0, ct*sg,ct*cg,-st, st*sg,st*cg,ct]}
+// ---- error model: IAU 2006 precession, truncated IAU 1980 nutation, proper motion, aberration, parallax ----
+const AS=D2R/3600,MAS=AS/1000;
+const EO={pre:true,nut:true,pm:true,ab:true,px:true,dab:true,dov:true},DV={xi:10,eta:-5,src:'auto'},DK={k:1},EK={k:1,ms:Date.UTC(2026,11,9,7,0)};
+const R1=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,s,0,-s,c]},R2=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,-s,0,1,0,s,0,c]},R3=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,s,0,-s,c,0,0,0,1]};
+const mm=(A,B)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o.push(A[3*i]*B[j]+A[3*i+1]*B[3+j]+A[3*i+2]*B[6+j]);return o},tr=A=>[A[0],A[3],A[6],A[1],A[4],A[7],A[2],A[5],A[8]],I3=[1,0,0,0,1,0,0,0,1];
+let ES=null;
+function errState(){const jd=EK.ms/864e5+2440587.5,d=jd-2451545,T=d/36525,sn=Math.sin,cs=Math.cos;
+  const ze=(2.650545+2306.083227*T+0.2988499*T*T+0.01801828*T**3)*AS,z=(-2.650545+2306.077181*T+1.0927348*T*T+0.01826837*T**3)*AS,th=(2004.191903*T-0.4294934*T*T-0.04182264*T**3)*AS;
+  const P=EO.pre?mm(R3(-z),mm(R2(th),R3(-ze))):I3, eps=(84381.406-(EO.pre?46.836769*T:0))*AS;
+  const Om=(125.04452-1934.136261*T)*D2R,L=(280.4665+36000.7698*T)*D2R,Lp=(218.3165+481267.8813*T)*D2R;
+  const dpsi=(-17.20*sn(Om)-1.32*sn(2*L)-0.23*sn(2*Lp)+0.21*sn(2*Om))*AS,deps=(9.20*cs(Om)+0.57*cs(2*L)+0.10*cs(2*Lp)-0.09*cs(2*Om))*AS;
+  const N=EO.nut?mm(R1(-(eps+deps)),mm(R3(-dpsi),R1(eps))):I3, EqE=EO.nut?dpsi*cs(eps)*R2D:0;
+  const Q=tr(mm(N,P)); // of-date -> J2000 grid
+  const g=(357.528+0.9856003*d)*D2R,lam=(280.460+0.9856474*d+1.915*sn(g)+0.020*sn(2*g))*D2R,e0=23.4392911*D2R,rau=1.00014-0.01671*cs(g)-0.00014*cs(2*g);
+  const eq=(x,y)=>[x,y*cs(e0),y*sn(e0)], k=20.49552*AS;
+  ES={Q,EqE,yrs:d/365.25,vab:eq(k*sn(lam),-k*cs(lam)),sun:eq(rau*cs(lam),rau*sn(lam)),pole:mul(Q,0,0,1)};return ES}
+// apparent direction of a star in the fixed grid, with only the chosen sources
+function appDir(s,f,only){let v=s.v.slice();const use=k=>only?only===k:EO[k];
+  if(use('pm')&&s.pa!=null){const a=s.ra*D2R,dd=s.de*D2R,y=ES.yrs*MAS;v=[v[0]+y*(-s.pa*Math.sin(a)-s.pd*Math.sin(dd)*Math.cos(a)),v[1]+y*(s.pa*Math.cos(a)-s.pd*Math.sin(dd)*Math.sin(a)),v[2]+y*s.pd*Math.cos(dd)]}
+  if(use('px')&&s.px>0){const p=s.px*MAS,u=ES.sun,q=dot(v,u);v=[v[0]+p*(u[0]-q*v[0]),v[1]+p*(u[1]-q*v[1]),v[2]+p*(u[2]-q*v[2])]}
+  if(use('ab')){const u=ES.vab,q=dot(v,u);v=[v[0]+u[0]-q*v[0],v[1]+u[1]-q*v[1],v[2]+u[2]-q*v[2]]}
+  if(use('dab')&&f&&S.obs){const k=0.32*AS*Math.cos(S.obs.lat*D2R),u=f.east.map(x=>x*k),q=dot(v,u);v=[v[0]+u[0]-q*v[0],v[1]+u[1]-q*v[1],v[2]+u[2]-q*v[2]]}
+  return unit(v)}
+// astronomical zenith: ellipsoid normal tilted by the deflection of the vertical (xi north, eta east)
+function astroUp(f){if(!f||!EO.dov)return f&&f.up;const a=DV.xi*AS,b=DV.eta*AS;return unit([f.up[0]+a*f.north[0]+b*f.east[0],f.up[1]+a*f.north[1]+b*f.east[1],f.up[2]+a*f.north[2]+b*f.east[2]])}
+// a direction as the plumb-line frame sees it, drawn in the grid: rotate by k times the zenith shift, opposite way
+function dovDir(v,f,k){const au=astroUp(f),n=cross(au,f.up),sn=Math.hypot(...n);if(sn<1e-15)return v;const u=[n[0]/sn,n[1]/sn,n[2]/sn],a=Math.min(k*Math.asin(sn),Math.PI/3),c=Math.cos(a),s2=Math.sin(a),x=cross(u,v),d=dot(u,v)*(1-c);return[v[0]*c+x[0]*s2+u[0]*d,v[1]*c+x[1]*s2+u[1]*d,v[2]*c+x[2]*s2+u[2]*d]}
+const dovOn=f=>DK.k>0&&f&&S.showObs&&EO.dov&&(DV.xi||DV.eta);
+// Earth orientation with errors: Rx(-tilt) · Q · Rz(G + EqE)
+function matErr(){const g=(S.G+ES.EqE)*D2R,cg=Math.cos(g),sg=Math.sin(g),t=-S.tilt*D2R,ct=Math.cos(t),st=Math.sin(t);return mm([1,0,0,0,ct,-st,0,st,ct],mm(ES.Q,[cg,-sg,0,sg,cg,0,0,0,1]))}
+// rotate a toward b by k times their separation (for drawing scaled error lines)
+function scaleArc(a,b,k){const c0=dot(a,b),w=Math.acos(Math.max(-1,Math.min(1,c0)));if(w<1e-12)return a;const t=unit([b[0]-c0*a[0],b[1]-c0*a[1],b[2]-c0*a[2]]),ang=Math.min(k*w,Math.PI/3);return[Math.cos(ang)*a[0]+Math.sin(ang)*t[0],Math.cos(ang)*a[1]+Math.sin(ang)*t[1],Math.cos(ang)*a[2]+Math.sin(ang)*t[2]]}
+const angS=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot(a,b))))/AS;
+const mul=(m,x,y,z)=>[m[0]*x+m[1]*y+m[2]*z,m[3]*x+m[4]*y+m[5]*z,m[6]*x+m[7]*y+m[8]*z];
+const mulT=(m,x,y,z)=>[m[0]*x+m[3]*y+m[6]*z,m[1]*x+m[4]*y+m[7]*z,m[2]*x+m[5]*y+m[8]*z];
+const vec=(lat,lon)=>{const a=lat*D2R,b=lon*D2R;return[Math.cos(a)*Math.cos(b),Math.cos(a)*Math.sin(b),Math.sin(a)]};
+for(const o of EVIL)o.v=vec(o.de,o.ra);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=a=>{const n=Math.hypot(...a)||1;return[a[0]/n,a[1]/n,a[2]/n]};
+const asinc=x=>Math.asin(Math.max(-1,Math.min(1,x)));
+function gp(s,m){const v=mulT(m,...s.v);return{lat:asinc(v[2])*R2D,lon:Math.atan2(v[1],v[0])*R2D}}
+function sep(a,b){return Math.acos(Math.min(1,dot(vec(a.lat,a.lon),vec(b.lat,b.lon))))*R2D}
+// refraction (Bennett), arcmin, from apparent altitude in degrees
+const kPT=()=>(S.P/1010)*(283/(273+S.T));
+const bennett=ha=>{ha=Math.max(ha,-1.5);return kPT()/Math.tan((ha+7.31/(ha+4.4))*D2R)};
+function apparent(ht){if(ht<-2)return null;let ha=ht;for(let i=0;i<8;i++)ha=ht+bennett(ha)/60;return ha>=0?ha:null}
+// observer local frame in the grid
+function frame(m){if(!S.obs)return null;const up=mul(m,...vec(S.obs.lat,S.obs.lon)),pole=mul(m,0,0,1);let e=cross(pole,up);if(Math.hypot(...e)<1e-9)e=[0,1,0];e=unit(e);return{up,east:e,north:cross(up,e)}}
+function local(s,f){const ht=asinc(dot(s.v,f.up))*R2D,az=norm(Math.atan2(dot(s.v,f.east),dot(s.v,f.north))*R2D),ha=apparent(ht);return{ht,ha,az,R:ha==null?null:(ha-ht)*60}}
+function lift(v,up,deg){const t=unit([up[0]-dot(up,v)*v[0],up[1]-dot(up,v)*v[1],up[2]-dot(up,v)*v[2]]),c=Math.cos(deg*D2R),s=Math.sin(deg*D2R);return[c*v[0]+s*t[0],c*v[1]+s*t[1],c*v[2]+s*t[2]]}
+function slerp(a,b,n){const w=Math.acos(Math.max(-1,Math.min(1,dot(a,b)))),o=[];if(w<1e-9)return[a,b];const sw=Math.sin(w);for(let i=0;i<=n;i++){const t=i/n,k1=Math.sin((1-t)*w)/sw,k2=Math.sin(t*w)/sw;o.push([k1*a[0]+k2*b[0],k1*a[1]+k2*b[1],k1*a[2]+k2*b[2]])}return o}
+function isVis(s,f){return !(S.hor&&f)||local(s,f).ha!=null}
+
+function setup(cv){const b=cv.parentElement.getBoundingClientRect(),r=devicePixelRatio||1;cv.width=b.width*r;cv.height=b.height*r;const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);return{c,W:b.width,H:b.height}}
+let P={},PH={};
+function polar(x,y,z){const de=asinc(z)*R2D,th=Math.atan2(y,x),r=(90-P.h*de)/90*P.R;return[P.cx+r*Math.cos(th),P.cy-P.h*r*Math.sin(th),de]}
+const starR=V=>Math.max(0.6,2.9-0.5*V);
+function polyline(c,pts,maxJump){let pen=false,lx,ly;for(const p of pts){if(!p){pen=false;continue}if(pen&&Math.hypot(p[0]-lx,p[1]-ly)<maxJump)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);pen=true;lx=p[0];ly=p[1]}}
+
+function drawDisc(hs){
+  const cv=$(hs>0?'disc':'discS'),{c,W,H}=setup(cv),m=mat(),f=frame(m);P=PH[hs]={cx:W/2,cy:H/2,R:Math.min(W,H)/2-30,h:hs};const {cx,cy,R}=P;
+  const font=(w,s)=>w+' '+(s+2)+'px "EB Garamond",Georgia,serif';
+  // labels with a dark halo, skipped when they would overlap one already placed
+  const boxes=[];
+  const label=(t,x,y,col,fs,opt={})=>{c.font=(opt.it?'italic ':'')+font(opt.w||500,fs);const tw=c.measureText(t).width,h=fs+2;let lx=opt.al==='center'?x-tw/2:opt.al==='right'?x-tw:x;const b=[lx-2,y-h+2,lx+tw+2,y+4];
+    if(!opt.force&&boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return false;boxes.push(b);
+    c.textAlign='left';c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle='rgba(20,12,5,.85)';c.strokeText(t,lx,y);c.fillStyle=col;c.fillText(t,lx,y);return true};
+  c.clearRect(0,0,W,H);
+  const gr=c.createRadialGradient(cx,cy,0,cx,cy,R);gr.addColorStop(0,'#2c1e11');gr.addColorStop(1,'#1b1108');
+  c.fillStyle=gr;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+  c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();
+  if(S.land&&landV){
+    c.beginPath();
+    for(const [a,b,raw,lo,hi] of landIdx){if(hs>0?lo<-60:hi>60)continue;for(let i=a;i<b;i+=3){const p=polar(...mul(m,landV[i],landV[i+1],landV[i+2]));i===a?c.moveTo(p[0],p[1]):c.lineTo(p[0],p[1])}c.closePath()}
+    c.fillStyle='rgba(176,138,84,.16)';c.fill('evenodd');c.strokeStyle='rgba(206,172,120,.42)';c.lineWidth=.7;c.stroke();
+    c.beginPath();for(let q=-10;q<=90;q+=2){const p=polar(...mul(m,...vec(hs*q,0)));q===-10?c.moveTo(p[0],p[1]):c.lineTo(p[0],p[1])}c.strokeStyle='rgba(236,212,166,.5)';c.lineWidth=1.2;c.stroke();
+  }
+  c.strokeStyle='rgba(240,222,180,.1)';c.lineWidth=.8;
+  for(const d of [30,60]){c.beginPath();c.arc(cx,cy,(90-d)/90*R,0,7);c.stroke()}
+  for(let h=0;h<24;h+=2){const t=h*15*D2R;c.beginPath();c.moveTo(cx+R*.04*Math.cos(t),cy-hs*R*.04*Math.sin(t));c.lineTo(cx+R*Math.cos(t),cy-hs*R*Math.sin(t));c.stroke()}
+  if(S.con){c.strokeStyle='rgba(206,178,132,.3)';c.lineWidth=.9;c.beginPath();
+    for(const k of cons)for(const l of k.lv)polyline(c,l.map(v=>{if(S.hor&&f&&dot(v,f.up)<-0.01)return null;return polar(...v)}),R);c.stroke()}
+  if(S.ecl){const e=23.4392911*D2R,pts=[];for(let l=0;l<=360;l+=1){const t=l*D2R;pts.push(polar(Math.cos(t),Math.sin(t)*Math.cos(e),Math.sin(t)*Math.sin(e)))}c.strokeStyle='rgba(232,150,70,.55)';c.lineWidth=1.2;c.setLineDash([2,5]);c.beginPath();polyline(c,pts,R*0.5);c.stroke();c.setLineDash([])}
+  if(S.q&&QSO.length){c.fillStyle='rgba(80,220,130,.55)';for(const o of QSO){if(o.d||S.q<2||hs*o.de<0)continue;if(S.hor&&f&&dot(o.v,f.up)<0)continue;const p=polar(...o.v);c.fillRect(p[0]-.8,p[1]-.8,1.6,1.6)}
+    c.fillStyle='#4fe08a';c.strokeStyle='rgba(10,30,15,.9)';c.lineWidth=.8;for(const o of QSO){if(!o.d||hs*o.de<0)continue;if(S.hor&&f&&dot(o.v,f.up)<0)continue;const p=polar(...o.v);c.beginPath();c.moveTo(p[0],p[1]-3.6);c.lineTo(p[0]+3.6,p[1]);c.lineTo(p[0],p[1]+3.6);c.lineTo(p[0]-3.6,p[1]);c.closePath();c.fill();c.stroke()}}
+  // horizon: shade the sky below it, then a solid line with compass points
+  let horPts=null;
+  if(f&&S.showObs){
+    if(S.hor){const sc=3,w=Math.ceil(W/sc),h=Math.ceil(H/sc),img=c.createImageData(w,h),d=img.data,u=f.up;
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=i*sc+sc/2-cx,y=j*sc+sc/2-cy,r=Math.hypot(x,y)/R;if(r>1.02)continue;const de=hs*(90-r*90)*D2R,th=Math.atan2(-hs*y,x),cd=Math.cos(de),v0=cd*Math.cos(th),v1=cd*Math.sin(th),v2=Math.sin(de);
+        if(v0*u[0]+v1*u[1]+v2*u[2]<0){const k=(j*w+i)*4;d[k]=8;d[k+1]=6;d[k+2]=4;d[k+3]=175}}
+      const oc=document.createElement('canvas');oc.width=w;oc.height=h;oc.getContext('2d').putImageData(img,0,0);c.imageSmoothingEnabled=true;c.drawImage(oc,0,0,w*sc,h*sc)}
+    horPts=[];for(let t=0;t<=360;t+=1){const tr=t*D2R;horPts.push(polar(Math.cos(tr)*f.east[0]+Math.sin(tr)*f.north[0],Math.cos(tr)*f.east[1]+Math.sin(tr)*f.north[1],Math.cos(tr)*f.east[2]+Math.sin(tr)*f.north[2]))}
+    c.strokeStyle='rgba(20,12,5,.9)';c.lineWidth=5;c.beginPath();polyline(c,horPts,R*0.5);c.stroke();
+    c.strokeStyle='#3fe0c8';c.lineWidth=2.4;c.beginPath();polyline(c,horPts,R*0.5);c.stroke()}
+  const sel=S.sel,selHere=sel&&hs*sel.de>=0&&isVis(sel,f);
+  if(f&&S.showObs&&S.line&&selHere){c.strokeStyle='rgba(63,224,200,.9)';c.lineWidth=1.4;c.beginPath();polyline(c,slerp(sel.v,f.up,48).map(v=>polar(...v)),R*0.5);c.stroke()}
+  // stars: faint ones small and dim, navigation stars gold
+  const vis=S.solo?[]:stars.filter(s=>hs*s.de>=0&&(s.V<=S.mag||s.nav)&&isVis(s,f));
+  for(const s of vis)if(!s.nav){const p=polar(...s.v);c.beginPath();c.arc(p[0],p[1],starR(s.V)*.85,0,7);c.fillStyle='rgba(255,244,214,'+Math.max(.35,1-s.V*.15)+')';c.fill()}
+  const navs=vis.filter(s=>s.nav);
+  // error bars only on navigation stars (and the selected star)
+  const bar=vis.filter(s=>s.nav||s===sel);
+  c.shadowColor='rgba(255,230,180,.8)';c.shadowBlur=3;c.lineCap='round';
+  if(EK.k>0){c.strokeStyle='#ff3a1e';c.lineWidth=2;c.beginPath();for(const s of bar){const a=polar(...s.v),b=polar(...scaleArc(s.v,appDir(s,f),EK.k));c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke()}
+  if(f&&S.ref&&S.showObs){c.strokeStyle='#ff3a1e';c.lineWidth=2;c.beginPath();for(const s of bar){const L=local(s,f);if(L.R==null||L.ht>89.9)continue;const a=polar(...s.v),b=polar(...lift(s.v,f.up,L.R/60*S.ex));c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke()}
+  if(dovOn(f)){c.strokeStyle='#5aaeff';c.lineWidth=2;c.beginPath();for(const s of bar){const a=polar(...s.v),b=polar(...dovDir(s.v,f,DK.k));c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke()}
+  c.shadowBlur=0;
+  for(const s of navs){const p=polar(...s.v);c.beginPath();c.arc(p[0],p[1],starR(s.V)+.8,0,7);c.fillStyle='#ffc832';c.fill();c.strokeStyle='rgba(20,12,5,.9)';c.lineWidth=1;c.stroke()}
+  // pole and zenith markers
+  let poleTip=null;
+  if(EK.k>0){const p0=mul(m,0,0,hs),p1=mul(matErr(),0,0,hs),a=polar(...p0),b=polar(...scaleArc(p0,p1,EK.k));c.strokeStyle='#ff3a1e';c.lineWidth=3;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.beginPath();c.arc(b[0],b[1],4,0,7);c.fillStyle='#ff3a1e';c.fill();if(Math.hypot(b[0]-a[0],b[1]-a[1])>14)poleTip=b}
+  if(S.tilt){const ep=polar(...mul(m,0,0,hs));c.strokeStyle='#ff3a1e';c.lineWidth=2.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(ep[0],ep[1]);c.stroke();c.beginPath();c.arc(ep[0],ep[1],4,0,7);c.fillStyle='#ff3a1e';c.fill()}
+  c.fillStyle='#fff6dc';c.beginPath();c.arc(cx,cy,3,0,7);c.fill();
+  let zp=null;
+  if(f&&S.showObs){zp=polar(...f.up);c.strokeStyle='#3fe0c8';c.lineWidth=2;c.beginPath();c.moveTo(zp[0]-7,zp[1]);c.lineTo(zp[0]+7,zp[1]);c.moveTo(zp[0],zp[1]-7);c.lineTo(zp[0],zp[1]+7);c.stroke();c.beginPath();c.arc(zp[0],zp[1],10,0,7);c.stroke();
+    if(dovOn(f)){const b2=polar(...scaleArc(f.up,astroUp(f),DK.k));c.strokeStyle='#5aaeff';c.lineWidth=3;c.beginPath();c.moveTo(zp[0],zp[1]);c.lineTo(b2[0],b2[1]);c.stroke();c.beginPath();c.arc(b2[0],b2[1],4,0,7);c.fillStyle='#5aaeff';c.fill()}}
+  if(S.evil)for(const o of EVIL){if(hs*o.de<0)continue;const p=polar(...o.v);c.strokeStyle='#c99bff';c.lineWidth=2;c.beginPath();if(o.n.startsWith('Axis')){c.moveTo(p[0]-6,p[1]-6);c.lineTo(p[0]+6,p[1]+6);c.moveTo(p[0]+6,p[1]-6);c.lineTo(p[0]-6,p[1]+6)}else c.arc(p[0],p[1],5.5,0,7);c.stroke()}
+  if(sel&&hs*sel.de>=0){const p=polar(...sel.v);c.strokeStyle='#3fe0c8';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],10,0,7);c.stroke()}
+  // labels, most important first
+  if(f&&S.showObs){for(const [n,az] of [['N',0],['E',90],['S',180],['W',270]]){const a=az*D2R,v=[Math.cos(a)*f.north[0]+Math.sin(a)*f.east[0],Math.cos(a)*f.north[1]+Math.sin(a)*f.east[1],Math.cos(a)*f.north[2]+Math.sin(a)*f.east[2]];if(hs*v[2]<-1e-9)continue;const p=polar(...v),dr=Math.hypot(p[0]-cx,p[1]-cy);if(dr>R-12){p[0]=cx+(p[0]-cx)*(R-12)/dr;p[1]=cy+(p[1]-cy)*(R-12)/dr}c.fillStyle='#3fe0c8';c.beginPath();c.arc(p[0],p[1],4,0,7);c.fill();label(n,p[0]+7,p[1]-6,'#3fe0c8',14,{w:700,force:true})}
+    if(S.hor&&horPts){const v=[f.up[0],f.up[1],f.up[2]];const mid=polar(...[-v[0],-v[1],-v[2]]);if(hs*(-v[2])>=0&&Math.hypot(mid[0]-cx,mid[1]-cy)<R-30)label('Below horizon',mid[0],mid[1],'rgba(236,212,166,.75)',13,{al:'center',it:true})}}
+  if(zp)label('Observer zenith',zp[0]+14,zp[1]+5,'#3fe0c8',12,{w:600,force:true});
+  if(S.solo)label('ICRF3 quasars only',cx-R*.62,cy-hs*R*.0+(hs>0?-R*.55:R*.6),'#4fe08a',13,{w:600,force:true});
+  label(hs>0?'North pole':'South pole',cx+8,cy+16,'rgba(244,226,186,.85)',12,{it:true,force:true});
+  if(poleTip)label('True pole of date',poleTip[0]+8,poleTip[1]+5,'#ff8a70',12,{w:600});
+  if(sel&&hs*sel.de>=0){const p=polar(...sel.v),g=gp(sel,m);label(sel.nav||sel.n||sel.b,p[0]+13,p[1]-3,'#ffe08a',13,{w:600,force:true});if(S.gp)label('GP '+shortLL(g.lat,g.lon),p[0]+13,p[1]+13,'#9fe9de',11,{force:true})}
+  if(S.lab)for(const s of navs.slice().sort((a,b)=>a.V-b.V)){if(s===sel)continue;const p=polar(...s.v);label(s.nav,p[0]+7,p[1]-4,'rgba(255,214,120,.95)',12)}
+  if(S.evil)for(const o of EVIL){if(hs*o.de<0)continue;const p=polar(...o.v),rt=p[0]>cx;label(o.n,p[0]+(rt?-10:10),p[1]+(o.n.startsWith('CMB')?17:-9),'#d9b8ff',12,{al:rt?'right':'left'})}
+  if(S.ecl){const lp=polar(...vec(hs>0?66.56:-66.56,hs>0?270:90));c.fillStyle='rgba(232,150,70,.9)';c.beginPath();c.arc(lp[0],lp[1],2.5,0,7);c.fill();label('Ecliptic pole',lp[0],lp[1]-7,'rgba(240,170,100,.9)',11,{al:'center'})}
+  if(S.land&&landV){const g=polar(...mul(m,...vec(4*hs,0)));label('Greenwich',g[0],g[1],'rgba(236,212,166,.8)',11,{al:'center',it:true})}
+  if(S.con&&W>520)for(const k of cons){if(hs*k.p[1]<5)continue;if(S.hor&&f&&dot(k.pv,f.up)<0)continue;const p=polar(...k.pv);label(k.big||k.n,p[0],p[1],'rgba(214,190,146,.5)',11,{al:'center',it:true})}
+  c.restore();
+  c.strokeStyle='#8a6a3c';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+  if(f&&S.hor&&S.showObs&&horPts){const hp=horPts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)<=R+2.5?p:null);c.lineCap='round';c.strokeStyle='rgba(20,12,5,.9)';c.lineWidth=5;c.beginPath();polyline(c,hp,R*0.5);c.stroke();c.strokeStyle='#3fe0c8';c.lineWidth=2.4;c.beginPath();polyline(c,hp,R*0.5);c.stroke()}
+  c.fillStyle='#6f5a40';c.font='600 14px "EB Garamond",Georgia,serif';c.textAlign='center';c.textBaseline='middle';
+  for(let h=0;h<24;h+=(W<520?3:1)){if(hs<0&&h>=17&&h<=19)continue;const t=h*15*D2R;c.fillText(h+'h',cx+(R+15)*Math.cos(t),cy-hs*(R+15)*Math.sin(t))}
+  c.textBaseline='alphabetic';
+}
+const mapXY=(lat,lon,W,H)=>[(wrap(lon)+180)/360*W,(90-lat)/180*H];
+function drawMap(){
+  const cv=$('map'),{c,W,H}=setup(cv),m=mat(),m0=mat(0),f=frame(m);
+  c.fillStyle='#f1e7cd';c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(90,64,32,.22)';c.lineWidth=.8;c.fillStyle='#7a6344';c.font='500 13px "EB Garamond",Georgia,serif';
+  for(let lon=-180;lon<=180;lon+=30){const x=(lon+180)/360*W;c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();if(W>520&&lon>-180&&lon<180)c.fillText((lon>0?'+':'')+lon+'°',x+3,H-5)}
+  for(let lat=-60;lat<=60;lat+=30){const y=(90-lat)/180*H;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();c.fillText((lat>0?'+':'')+lat+'°',3,y-3)}
+  if(landV){c.beginPath();for(const [a,b,raw] of landIdx){for(let i=0;i<raw.length;i+=2){const x=(raw[i]+180)/360*W,y=(90-raw[i+1])/180*H;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}
+    c.fillStyle='#d6bd8f';c.fill('evenodd');c.strokeStyle='#6b4f2e';c.lineWidth=.6;c.stroke()}
+  // visibility ring: GPs within 90° + horizon refraction of the observer
+  if(S.obs&&S.showObs){const r=(90+bennett(0)/60)*D2R,la=S.obs.lat*D2R,lo=S.obs.lon*D2R,pts=[];
+    for(let b=0;b<=360;b+=1){const br=b*D2R,lat2=Math.asin(Math.sin(la)*Math.cos(r)+Math.cos(la)*Math.sin(r)*Math.cos(br)),lon2=lo+Math.atan2(Math.sin(br)*Math.sin(r)*Math.cos(la),Math.cos(r)-Math.sin(la)*Math.sin(lat2));pts.push(mapXY(lat2*R2D,lon2*R2D,W,H))}
+    c.strokeStyle='rgba(10,110,120,.95)';c.lineWidth=1.6;c.setLineDash([6,4]);c.beginPath();polyline(c,pts,W/2);c.stroke();c.setLineDash([]);
+    if(dovOn(f)){const a=vec(S.obs.lat,S.obs.lon),b=vec(S.obs.lat+DV.xi/3600,S.obs.lon+DV.eta/3600/Math.cos(S.obs.lat*D2R)),q=scaleArc(a,b,DK.k),[ax,ay]=mapXY(S.obs.lat,S.obs.lon,W,H),[bx,by]=mapXY(asinc(q[2])*R2D,Math.atan2(q[1],q[0])*R2D,W,H);if(Math.abs(bx-ax)<W/2){c.strokeStyle='#0b4fd8';c.lineWidth=3.5;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();c.beginPath();c.arc(bx,by,4,0,7);c.fillStyle='#0b4fd8';c.fill()}}
+    const [ox,oy]=mapXY(S.obs.lat,S.obs.lon,W,H);c.strokeStyle='#0a6e78';c.lineWidth=2;c.beginPath();c.moveTo(ox-7,oy);c.lineTo(ox+7,oy);c.moveTo(ox,oy-7);c.lineTo(ox,oy+7);c.stroke();c.beginPath();c.arc(ox,oy,10,0,7);c.stroke()}
+  if(S.obs&&S.showObs&&S.line){const ob=vec(S.obs.lat,S.obs.lon);c.lineWidth=1.1;for(const s of stars){if(!s.nav||!isVis(s,f))continue;const g=mulT(m,...s.v);c.strokeStyle=s===S.sel?'rgba(10,110,120,.95)':'rgba(10,110,120,.38)';c.beginPath();polyline(c,slerp(g,ob,72).map(v=>mapXY(asinc(v[2])*R2D,Math.atan2(v[1],v[0])*R2D,W,H)),W/2);c.stroke()}}
+  if(S.evil){for(const o of EVIL){const v=mulT(m,...o.v),[x,y]=mapXY(asinc(v[2])*R2D,Math.atan2(v[1],v[0])*R2D,W,H);c.strokeStyle='#7a3fd0';c.lineWidth=2;c.beginPath();if(o.n.startsWith('Axis')){c.moveTo(x-6,y-6);c.lineTo(x+6,y+6);c.moveTo(x+6,y-6);c.lineTo(x-6,y+6)}else c.arc(x,y,5,0,7);c.stroke();if(W>520){c.fillStyle='#5b2aa8';c.font='600 14px "EB Garamond",Georgia,serif';c.fillText(o.n+' GP',x+8,y+(o.n.startsWith('CMB')?14:-6))}}}
+  if(S.solo&&QSO.length){c.strokeStyle='rgba(8,60,30,.9)';c.lineWidth=.8;for(const o of QSO){if(!o.d&&S.q<2)continue;const v=mulT(m,...o.v),[x,y]=mapXY(asinc(v[2])*R2D,Math.atan2(v[1],v[0])*R2D,W,H);c.fillStyle=o.d?'#1fae5a':'rgba(31,174,90,.45)';if(o.d){c.beginPath();c.moveTo(x,y-3.6);c.lineTo(x+3.6,y);c.lineTo(x,y+3.6);c.lineTo(x-3.6,y);c.closePath();c.fill();c.stroke()}else c.fillRect(x-1,y-1,2,2)}
+    c.fillStyle='#14512c';c.font='600 15px "EB Garamond",Georgia,serif';c.fillText('Quasar GPs: the anchor points of the reference frame',10,22)}
+  const me=matErr(),show=S.solo?[]:stars.filter(s=>(s.nav||(S.all&&s.V<=S.mag))&&isVis(s,f));
+  for(const s of show){const g=gp(s,m),[x,y]=mapXY(g.lat,g.lon,W,H);c.shadowColor='rgba(255,255,255,.95)';c.shadowBlur=3;
+    if(S.tilt){const g0=gp(s,m0),[x0,y0]=mapXY(g0.lat,g0.lon,W,H);if(Math.abs(x-x0)<W/2){c.strokeStyle='#d4001a';c.lineWidth=2.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x,y);c.stroke()}}
+    if(EK.k>0){const a=mulT(m,...s.v),b=scaleArc(a,mulT(me,...appDir(s,f)),EK.k),[x2,y2]=mapXY(asinc(b[2])*R2D,Math.atan2(b[1],b[0])*R2D,W,H);if(Math.abs(x2-x)<W/2){c.strokeStyle='#d4001a';c.lineWidth=2.4;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()}}
+    if(dovOn(f)){const a=mulT(m,...s.v),b=mulT(m,...dovDir(s.v,f,DK.k)),[x3,y3]=mapXY(asinc(b[2])*R2D,Math.atan2(b[1],b[0])*R2D,W,H);if(Math.abs(x3-x)<W/2){c.strokeStyle='#0b4fd8';c.lineWidth=2.4;c.beginPath();c.moveTo(x,y);c.lineTo(x3,y3);c.stroke()}}
+    if(f&&S.ref&&S.showObs){const L=local(s,f);if(L.R!=null&&L.ht<89.9){const v=mulT(m,...lift(s.v,f.up,L.R/60*S.ex)),[x1,y1]=mapXY(asinc(v[2])*R2D,Math.atan2(v[1],v[0])*R2D,W,H);if(Math.abs(x1-x)<W/2){c.strokeStyle='#d4001a';c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.stroke()}}}
+  }
+  c.shadowBlur=0;
+  for(const s of show){const g=gp(s,m),[x,y]=mapXY(g.lat,g.lon,W,H);
+    c.beginPath();c.arc(x,y,s.nav?3.6:1.6,0,7);c.fillStyle=s.nav?'#f2b200':'#5a4326';c.fill();if(s.nav){c.strokeStyle='#33220f';c.lineWidth=1;c.stroke()}
+    if(s.nav&&W>520){c.font='600 14px "EB Garamond",Georgia,serif';c.fillStyle='#33220f';let t=S.lab?s.nav:'';if(S.gp)t+=(t?'  ':'')+shortLL(g.lat,g.lon);if(t){const tw=c.measureText(t).width,lx=x+6+tw>W-4?x-6-tw:x+6;c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle='rgba(244,235,212,.92)';c.strokeText(t,lx,y-5);c.fillText(t,lx,y-5)}}}
+  if(S.sel){const g=gp(S.sel,m),[x,y]=mapXY(g.lat,g.lon,W,H);c.strokeStyle='#33220f';c.lineWidth=1.8;c.beginPath();c.arc(x,y,9,0,7);c.stroke()}
+}
+function readouts(){
+  $('oG').textContent=norm(S.G).toFixed(4)+'°';
+  const days=(S.G-280.46061837)/SID,t=new Date(Date.UTC(2000,0,1,12)+days*864e5);
+  $('oT').textContent=t.toISOString().replace('T',' ').slice(0,19);
+  $('oD').innerHTML=S.tilt?'<span class="red">'+(S.tilt>0?'+':'')+S.tilt.toFixed(2)+'° ('+Math.round(Math.abs(S.tilt)*60)+' nmi)</span>':'0° (perfect)';
+  {const pm=mat(),pe=matErr(),a=angS(mul(pm,0,0,1),mul(pe,0,0,1));$('oPole').innerHTML='<span class="red">'+(a/60).toFixed(2)+'′ = '+(a/60).toFixed(2)+' nmi</span>'}
+  const s=S.sel;if(!s){$('info').innerHTML='<p class="note" style="margin:0">Click a star to see its position and GP.</p>';return}
+  const m=mat(),g=gp(s,m),g0=gp(s,mat(0)),gha=norm(S.G-s.ra);
+  let h='<h2>'+esc(s.nav||s.n||('HR '+s.hr))+'</h2><p class="note" style="margin:0 0 8px">'+esc(s.b)+' · mag '+s.V.toFixed(2)+'</p><dl>'+
+    '<dt>RA (α)</dt><dd>'+hms(s.ra)+'</dd><dt>Dec (δ)</dt><dd>'+dms(s.de,'N','S')+'</dd><dt>GHA</dt><dd>'+gha.toFixed(3)+'°</dd>'+
+    '<dt>GP lat</dt><dd>'+dms(g0.lat,'N','S')+'</dd><dt>GP lon</dt><dd>'+dms(wrap(g0.lon),'E','W')+'</dd>';
+  if(S.tilt){const d=sep(g,g0)*60;h+='<dt class="red">GP with offset</dt><dd class="red">'+dms(g.lat,'N','S')+'<br>'+dms(wrap(g.lon),'E','W')+'</dd><dt class="red">Shift</dt><dd class="red">'+d.toFixed(1)+'′ = '+d.toFixed(1)+' nmi</dd>'}
+  const f=frame(m);if(f){const L=local(s,f);
+    h+='<dt>GP to observer</dt><dd>'+((90-L.ht)*60).toFixed(1)+' nmi</dd><dt>Azimuth</dt><dd>'+L.az.toFixed(2)+'°</dd><dt>True altitude</dt><dd>'+dms(L.ht,'','−').trim()+'</dd>';
+    h+=L.ha==null?'<dt>Visible</dt><dd class="red">No, below horizon</dd>':'<dt class="red">Refraction</dt><dd class="red">+'+L.R.toFixed(2)+'′</dd><dt>Apparent altitude</dt><dd>'+dms(L.ha,'','').trim()+'</dd>'}
+  {const f2=frame(m),names={pm:'Proper motion',px:'Parallax',ab:'Annual aberration',dab:'Diurnal aberration'};
+    if(f2&&EO.dov){const au=astroUp(f2),d=(asinc(dot(s.v,au))-asinc(dot(s.v,f2.up)))/AS;h+='<dt class="blue">Vertical deflection</dt><dd class="blue">'+(d>=0?'+':'')+d.toFixed(1)+'″ alt</dd>'}
+    if(f2){const la=S.obs.lat*D2R,gc=Math.atan(0.99330562*Math.tan(la));h+='<dt>Geocentric vs GPS lat</dt><dd>'+((la-gc)*R2D*60).toFixed(2)+'′</dd>'}
+    for(const k in names)if(EO[k]){const a=angS(s.v,appDir(s,f2,k));h+='<dt class="red">'+names[k]+'</dt><dd class="red">'+a.toFixed(a<1?3:1)+'″</dd>'}
+    const a=mulT(m,...s.v),b=mulT(matErr(),...appDir(s,f2)),gd=angS(a,b)/60,ge=mulT(matErr(),...appDir(s,f2));
+    h+='<dt class="red">GP error, all on</dt><dd class="red">'+gd.toFixed(2)+'′ = '+gd.toFixed(2)+' nmi</dd><dt>GP with errors</dt><dd>'+dms(asinc(ge[2])*R2D,'N','S')+'<br>'+dms(wrap(Math.atan2(ge[1],ge[0])*R2D),'E','W')+'</dd>'}
+  $('info').innerHTML=h+'</dl>';
+}
+const SKEY='northsky-settings-v1',SK=['solo','q','G','tilt','step','mag','land','lab','all','gp','con','obs','showObs','line','evil','ecl','hor','ref','ex','P','T'];
+function snap(){const o={app:'northsky',v:1,S:{},EO,DV,DK:DK.k,EK:EK.k,ms:EK.ms,spd:typeof spd==='number'?spd:600};for(const k of SK)o.S[k]=S[k];return o}
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(snap()))}catch(e){}},300)}
+let SAVED=null;try{SAVED=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+if(SAVED){for(const k of SK)if(SAVED.S&&k in SAVED.S)S[k]=SAVED.S[k];Object.assign(EO,SAVED.EO||{});Object.assign(DV,SAVED.DV||{});if(isFinite(SAVED.DK))DK.k=SAVED.DK;if(isFinite(SAVED.EK))EK.k=SAVED.EK;if(isFinite(SAVED.ms))EK.ms=SAVED.ms}
+let DOV=null;
+function dovAt(lat,lon){if(!DOV)return null;const r=(90-lat)/0.25,c=(((lon%360)+360)%360)/0.25,i=Math.min(719,Math.max(0,Math.floor(r))),j=Math.floor(c)%1440,j2=(j+1)%1440,fr=r-i,fc=c-Math.floor(c),g=(ii,jj,k)=>DOV[(ii*1440+jj)*2+k]/100,b=k=>(g(i,j,k)*(1-fc)+g(i,j2,k)*fc)*(1-fr)+(g(i+1,j,k)*(1-fc)+g(i+1,j2,k)*fc)*fr;return{xi:b(0),eta:b(1)}}
+function syncDov(){const on=DV.src==='auto';$('iXi').readOnly=on;$('iEta').readOnly=on;if(on&&S.obs){const d=dovAt(S.obs.lat,S.obs.lon);if(d){DV.xi=+d.xi.toFixed(2);DV.eta=+d.eta.toFixed(2);$('iXi').value=DV.xi;$('iEta').value=DV.eta}}}
+const SOLO_OFF={con:false,ecl:false,evil:false,ref:false,line:false,lab:false,gp:false,all:false};
+function soloWrap(fn){if(!S.solo)return fn();const keep={},ek=EK.k,dk=DK.k,sel=S.sel;for(const k in SOLO_OFF){keep[k]=S[k];S[k]=SOLO_OFF[k]}EK.k=0;DK.k=0;S.sel=null;try{fn()}finally{Object.assign(S,keep);EK.k=ek;DK.k=dk;S.sel=sel}}
+let lastEk=60;
+function syncBar(){const pr=(id,v)=>$(id).setAttribute('aria-pressed',!!v);pr('tCon',S.con);pr('tQ',S.q>0);pr('tSolo',S.solo);pr('tHor',S.hor);pr('tErr',EK.k>0);$('cCon').checked=S.con;$('cHor').checked=S.hor;$('iQ').value=String(S.q);$('iEk').value=String(EK.k)}
+function draw(){syncDov();syncBar();errState();$('bSolo').setAttribute('aria-pressed',!!S.solo);$('bSolo').textContent=S.solo?'Show all':'Solo';soloWrap(()=>{drawDisc(1);drawDisc(-1);drawMap()});readouts();save()}
+const ro=new ResizeObserver(()=>draw());ro.observe($('discBox'));ro.observe($('discBoxS'));ro.observe($('mapBox'));
+
+// controls
+const steps=[0.1,1,15];
+$('steps').innerHTML=steps.map(v=>'<button data-v="'+v+'" aria-pressed="'+(v===S.step)+'">'+v+'°</button>').join('');
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.step=+b.dataset.v;for(const x of $('steps').children)x.setAttribute('aria-pressed',x===b)};
+const mv={E:()=>S.G+=S.step,W:()=>S.G-=S.step,N:()=>S.tilt=Math.min(45,S.tilt+S.step),S:()=>S.tilt=Math.max(-45,S.tilt-S.step)};
+for(const k in mv)$('b'+k).onclick=()=>{mv[k]();draw()};
+$('bR').onclick=()=>{if(playing)$('bPlay').click();S.G=G0;S.tilt=0;draw()};
+addEventListener('keydown',e=>{const k={ArrowRight:'E',ArrowLeft:'W',ArrowUp:'N',ArrowDown:'S'}[e.key];if(k&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();mv[k]();draw()}});
+$('mag').oninput=e=>{S.mag=+e.target.value;$('magV').textContent=S.mag;draw()};$('magV').textContent=S.mag;
+const eTog={eDov:'dov',ePre:'pre',eNut:'nut',ePm:'pm',eAb:'ab',ePx:'px',eDab:'dab'};
+for(const id in eTog){$(id).checked=EO[eTog[id]];$(id).onchange=e=>{EO[eTog[id]]=e.target.checked;draw()}}
+$('iXi').oninput=e=>{const v=+e.target.value;if(isFinite(v)){DV.xi=v;draw()}};$('iEta').oninput=e=>{const v=+e.target.value;if(isFinite(v)){DV.eta=v;draw()}};
+$('tCon').onclick=()=>{S.con=!S.con;draw()};
+$('tQ').onclick=()=>{S.q=S.q?0:1;if(!S.q)S.solo=false;draw()};
+$('tSolo').onclick=()=>$('bSolo').click();
+$('tHor').onclick=()=>{S.hor=!S.hor;draw()};
+$('tErr').onclick=()=>{if(EK.k>0){lastEk=EK.k;EK.k=0}else EK.k=lastEk||60;draw()};
+$('bSolo').onclick=()=>{S.solo=!S.solo;if(S.solo&&!S.q){S.q=1;$('iQ').value='1'}draw()};
+$('iQ').value=String(S.q);$('iQ').onchange=e=>{S.q=+e.target.value;draw()};
+$('iDvSrc').onchange=e=>{DV.src=e.target.value;draw()};
+$('iDk').onchange=e=>{DK.k=+e.target.value;draw()};
+$('iEk').onchange=e=>{EK.k=+e.target.value;draw()};
+const fmtD=ms=>new Date(ms).toISOString().slice(0,16);$('iDate').value=fmtD(EK.ms);
+$('iDate').onchange=e=>{const t=Date.parse(e.target.value+':00Z');if(isFinite(t)){EK.ms=t;draw()}};
+$('bNow').onclick=()=>{EK.ms=Date.now();$('iDate').value=fmtD(EK.ms);draw()};
+const tog={cLand:'land',cLab:'lab',cAll:'all',cGP:'gp',cCon:'con',cObs:'showObs',cEvil:'evil',cEcl:'ecl',cLine:'line',cHor:'hor',cRef:'ref'};
+for(const id in tog){$(id).checked=S[tog[id]];$(id).onchange=e=>{S[tog[id]]=e.target.checked;draw()}}
+$('iEx').onchange=e=>{S.ex=+e.target.value;draw()};
+$('iP').oninput=e=>{const v=+e.target.value;if(v>500&&v<1100){S.P=v;draw()}};
+$('iTc').oninput=e=>{const v=+e.target.value;if(v>-60&&v<60){S.T=v;draw()}};
+$('iEx').value=String(S.ex);$('iP').value=S.P;$('iTc').value=S.T;$('iDvSrc').value=DV.src||'auto';$('iXi').value=DV.xi;$('iEta').value=DV.eta;$('iDk').value=String(DK.k);$('iEk').value=String(EK.k);$('mag').value=S.mag;$('magV').textContent=S.mag;$('iDate').value=fmtD(EK.ms);
+for(const b of $('steps').children)b.setAttribute('aria-pressed',+b.dataset.v===S.step);
+$('bDl').onclick=()=>{const o=snap(),b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(b);a.download='celestial-presets-'+d.toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('bUl').onclick=()=>$('fUl').click();
+$('fUl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.S!=='object')throw 0;localStorage.setItem(SKEY,JSON.stringify(o));if(o.S.obs)localStorage.setItem('northsky-obs',JSON.stringify(o.S.obs));location.reload()}catch(err){$('eUl').textContent='That file is not a presets file from this page.'}};
+$('bDef').onclick=()=>{try{localStorage.removeItem(SKEY);localStorage.removeItem('northsky-obs')}catch(e){}location.reload()};
+// play: Earth spins at sidereal rate x speed (UT1 seconds per real second)
+let playing=false,lastT=0,spd=SAVED&&isFinite(SAVED.spd)?SAVED.spd:600;
+function tick(t){if(!playing)return;const dt=Math.min(0.1,(t-lastT)/1000);lastT=t;S.G+=SID/86400*spd*dt;draw();requestAnimationFrame(tick)}
+$('iSpd').value=String(spd);$('iSpd').onchange=e=>{spd=+e.target.value;save()};
+$('bPlay').onclick=()=>{playing=!playing;$('bPlay').textContent=playing?'❚❚ Pause':'▶ Play';$('bPlay').setAttribute('aria-pressed',playing);if(playing){lastT=performance.now();requestAnimationFrame(tick)}};
+// GPS parsing: decimal or DMS, optional N/S/E/W
+function parseLL(str){const re=/([-+]?\d+(?:\.\d+)?)\s*°?\s*(?:(\d+(?:\.\d+)?)\s*['′]\s*)?(?:(\d+(?:\.\d+)?)\s*["″]\s*)?([NSEWnsew])?/g;const out=[];let mt;
+  while((mt=re.exec(str))&&out.length<2){if(mt[0].trim()==='')break;let v=Math.abs(+mt[1])+(+mt[2]||0)/60+(+mt[3]||0)/3600;if(mt[1].startsWith('-'))v=-v;const h=(mt[4]||'').toUpperCase();if(h==='S'||h==='W')v=-Math.abs(v);out.push({v,h})}
+  if(out.length<2)return null;let [a,b]=out;if(a.h==='E'||a.h==='W'||b.h==='N'||b.h==='S')[a,b]=[b,a];
+  if(Math.abs(a.v)>90||Math.abs(b.v)>180)return null;return{lat:a.v,lon:b.v}}
+const fmtObs=()=>S.obs?S.obs.lat.toFixed(4)+', '+S.obs.lon.toFixed(4):'';
+$('iObs').value=fmtObs();
+$('fObs').onsubmit=e=>{e.preventDefault();const o=parseLL($('iObs').value);if(!o){$('eObs').textContent='Could not read that position. Try 51.4769, -0.0005';return}
+  S.obs=o;$('eObs').textContent='';$('iObs').value=fmtObs();try{localStorage.setItem('northsky-obs',JSON.stringify(o))}catch(err){}draw()};
+// picking + drag
+function pickDisc(x,y,hs){P=PH[hs];const f=frame(mat());let best=null,bd=144;for(const s of stars){if(hs*s.de<0||(s.V>S.mag&&!s.nav)||!isVis(s,f))continue;const p=polar(...s.v),d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;best=s}}return best}
+function pickMap(x,y){const b=$('mapBox').getBoundingClientRect(),m=mat(),f=frame(m);let best=null,bd=144;for(const s of stars){if(!(s.nav||(S.all&&s.V<=S.mag))||!isVis(s,f))continue;const g=gp(s,m),[px,py]=mapXY(g.lat,g.lon,b.width,b.height),d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;best=s}}return best}
+function tip(el,s,x,y){if(!s){el.style.display='none';return}el.textContent=s.nav||s.n||s.b||('HR '+s.hr);el.style.display='block';el.style.left=(x+12)+'px';el.style.top=(y+12)+'px'}
+let drag=null;
+for(const [id,tid,hs] of [['disc','tip1',1],['discS','tip3',-1]]){const dc=$(id);
+const ang=(x,y)=>{const q=PH[hs];return Math.atan2(-hs*(y-q.cy),x-q.cx)};
+dc.onpointerdown=e=>{const r=dc.getBoundingClientRect();drag={a:ang(e.clientX-r.left,e.clientY-r.top),G:S.G,moved:false};dc.setPointerCapture(e.pointerId)};
+dc.onpointermove=e=>{const r=dc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(drag){const d=(ang(x,y)-drag.a)*R2D;if(Math.abs(d)>0.5)drag.moved=true;if(drag.moved){S.G=drag.G+d;draw()}return}
+  tip($(tid),pickDisc(x,y,hs),x,y)};
+dc.onpointerup=e=>{const r=dc.getBoundingClientRect();if(drag&&!drag.moved){const s=pickDisc(e.clientX-r.left,e.clientY-r.top,hs);if(s){S.sel=s;draw()}}drag=null};
+dc.onpointerleave=()=>tip($(tid),null);}
+const mc=$('map');
+mc.onpointermove=e=>{const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;tip($('tip2'),pickMap(x,y),x,y)};
+mc.onpointerleave=()=>tip($('tip2'),null);
+mc.onclick=e=>{const r=mc.getBoundingClientRect(),s=pickMap(e.clientX-r.left,e.clientY-r.top);if(s){S.sel=s;draw()}};
+
+async function get(u){u='data/'+u;const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+fetch('data/dov.txt').then(r=>r.ok?r.text():null).then(t=>{if(t){const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);DOV=new Int16Array(u.buffer);draw()}}).catch(()=>{});
+get('icrf3.json').then(a=>{QSO=a.map(o=>Object.assign(o,{v:vec(o.de,o.ra)}));draw()}).catch(()=>{});
+Promise.all([get('stars.json'),get('land.json'),get('cons.json')]).then(([st,land,cn])=>{
+  stars=st.map(s=>Object.assign(s,{v:vec(s.de,s.ra)}));
+  cons=cn.map(k=>Object.assign(k,{lv:k.l.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(vec(l[i+1],l[i]));return o}),pv:vec(k.p[1],k.p[0]),big:k.id==='UMa'?'Ursa Major (Big Dipper)':k.id==='UMi'?'Ursa Minor (Little Dipper)':null}));
+  let n=0;for(const r of land)n+=r.length/2;landV=new Float32Array(n*3);let k=0;
+  for(const r of land){const a=k;for(let i=0;i<r.length;i+=2){const v=vec(r[i+1],r[i]);landV[k++]=v[0];landV[k++]=v[1];landV[k++]=v[2]}let lo=90,hi=-90;for(let i=1;i<r.length;i+=2){lo=Math.min(lo,r[i]);hi=Math.max(hi,r[i])}landIdx.push([a,k,r,lo,hi])}
+  S.sel=stars.find(s=>s.nav==='Vega');$('load').remove();draw();document.fonts&&document.fonts.ready.then(draw);
+}).catch(err=>{$('load').textContent='Could not load data: '+err.message});
+draw();
+}
+</script>
+</body>
+</html>
