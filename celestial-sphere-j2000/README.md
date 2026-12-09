@@ -11,6 +11,15 @@ shows each star's geographic position (GP). From a GPS position the page
 draws the observer's zenith and horizon, hides stars below the horizon, and
 draws GP-to-observer lines.
 
+The map has two sliders. The bottom one pans the view east or west: land
+and every GP slide together while time stays frozen. The left one sets the
+angle of the pole axis: 90° is the ordinary plate carrée with the north pole
+along the top edge; lower values lay the axis over toward the viewer, so the
+pole moves down the centre line and the land under the quasar and star GPs
+is seen from another side (an oblique equidistant cylindrical projection,
+centred on latitude 90° minus the angle on the pan meridian). A drop-down
+lists the navigation stars and every other named star alphabetically.
+
 Every deviation of the real sky of a chosen date from the perfect frozen
 grid is drawn as a red line, anchored at the J2000 position and pointing to
 the deviated one, with its own magnifier. Deflection of the vertical is drawn
