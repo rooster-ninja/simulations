@@ -22,7 +22,10 @@ lists the navigation stars and every other named star alphabetically.
 
 "Geostationary" in the sky-layer bar holds Earth still on the discs and
 turns the star grid, hour marks and GPs westward instead; it is a view
-rotation by −(GHA Υ − 280.1941°), so nothing physical changes.
+rotation by −(GHA Υ − 280.1941°), so nothing physical changes. The map has the
+mirror-image toggle, "Earth moves, stars fixed": the pan meridian is offset
+by the same angle, so every GP stays put on the map and the land slides
+east as time steps.
 
 Every deviation of the real sky of a chosen date from the perfect frozen
 grid is drawn as a red line, anchored at the J2000 position and pointing to

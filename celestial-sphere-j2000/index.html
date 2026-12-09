@@ -61,6 +61,7 @@ input[type=text],input[type=number],input[type=datetime-local],select{font:17px 
 .obl .vs{position:relative;min-height:120px}
 .obl .vs input{position:absolute;inset:0;margin:0;writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical;width:100%;height:100%}
 .obl .hs{display:flex;align-items:center;gap:10px}.obl .hs input{flex:1}.obl .hs button{flex:none}
+.obl .hs button[aria-pressed=true]{background:var(--act);color:#fff8e6;border-color:var(--act2);box-shadow:none}
 .obl .rd{font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 18px;grid-column:1/-1;font-variant-numeric:tabular-nums lining-nums}
 .obl .rd b{color:var(--ink);font-weight:600}
 details.src{margin-top:14px;color:var(--mute)}details.src summary{cursor:pointer;color:var(--act);font-size:16px;min-height:32px}
@@ -155,21 +156,21 @@ details.src{margin-top:14px;color:var(--mute)}details.src summary{cursor:pointer
 <div class="band" style="padding-top:0">
   <h2>Earth map with star GPs</h2>
   <p class="sub">Natural Earth 1:50m coastlines, equidistant cylindrical. Gold dots are navigation star GPs (lat = δ, lon = −GHA). The teal ring is the edge of what the observer can see: a star is above the horizon when its GP lies inside it (90° plus refraction at the horizon). Red bars are errors; refraction bars run from each true GP toward the observer: refraction lifts a star, which moves its apparent GP closer by the refraction angle (1′ = 1 nmi), drawn at the bar scale. Teal lines are the great circles from each visible yellow star's GP to the observer; their length in nautical miles is 60 × the star's zenith distance (90° − altitude).</p>
-  <p class="sub">The bottom slider pans the view east or west; the land and every GP slide together, time does not change. The left slider angles the pole axis: at 90° the north pole runs along the top edge (plate carrée); lower values lay the axis over toward you, so the pole moves down into the map and the land under the quasar and star GPs is seen from a different side. The map stays an equidistant cylindrical projection, re-aimed at a new centre; the geographic graticule (30°) bends to show where north really is.</p>
+  <p class="sub">The bottom slider pans the view east or west; the land and every GP slide together, time does not change. "Earth moves, stars fixed" re-aims the map as time steps so that every GP stays put and the land slides east underneath it; off, the land stays and the GPs drift west. The left slider angles the pole axis: at 90° the north pole runs along the top edge (plate carrée); lower values lay the axis over toward you, so the pole moves down into the map and the land under the quasar and star GPs is seen from a different side. The map stays an equidistant cylindrical projection, re-aimed at a new centre; the geographic graticule (30°) bends to show where north really is.</p>
   <div class="obl">
     <div class="vs"><input type="range" id="oTilt" min="0" max="90" step="1" value="90" aria-label="Pole axis angle, degrees"></div>
     <div class="map" id="omapBox"><canvas id="omap" aria-label="Panned and tilted world map with star geographic positions"></canvas><div class="tip" id="tip4"></div></div>
     <span></span>
-    <div class="hs"><input type="range" id="oPan" min="-180" max="180" step="1" value="0" aria-label="Pan view east or west, degrees"><button id="oReset" type="button">Reset view</button></div>
+    <div class="hs"><input type="range" id="oPan" min="-180" max="180" step="1" value="0" aria-label="Pan view east or west, degrees"><button id="oStars" type="button" aria-pressed="false">Earth moves, stars fixed</button><button id="oReset" type="button">Reset view</button></div>
     <div class="rd"><span>Pan <b id="oPanV">0°</b></span><span>Axis angle <b id="oTiltV">90°</b></span><span>Map centre <b id="oCtr"></b></span><span>North pole at <b id="oPoleAt"></b></span></div>
   </div>
-  <details class="src"><summary>Sources and method</summary><p class="note">Star positions: Yale Bright Star Catalogue 5th ed., J2000. Constellation lines: d3-celestial (Olaf Frohn), J2000. Quasars: ICRF3 S/X catalogue, Charlot et al. 2020, A&A 644, A159 (4,536 sources, 303 defining), positions at epoch 2015.0 in the ICRS, which the J2000 grid matches to about 0.02″; quasars show no measurable proper motion, so they never get error bars. CMB axis of evil: quadrupole/octopole alignment at galactic (l,b) ≈ (−100°, 60°), Land & Magueijo 2005 (arXiv astro-ph/0502237); CMB dipole (l,b) = (264.021°, 48.253°), Planck 2018; both converted to J2000 RA/Dec. Errors: IAU 2006 precession, IAU 1980 nutation (main terms, about 0.5″), BSC5 proper motion and parallax, annual aberration (κ = 20.49552″, circular orbit), diurnal aberration 0.32″ cos φ. Deflection of the vertical tilts the observer's zenith by ξ (north) and η (east); in automatic mode they are ξ = −(1/R)∂N/∂φ and η = −(1/(R cos φ))∂N/∂λ from the EGM96 geoid height N (NGA 15′ grid, via the egm96-universal package), bilinearly interpolated at the GPS position. GPS latitude is geodetic (ellipsoid normal), so the zenith already follows it; the geocentric-latitude difference (WGS84, up to 11.5′) is shown for reference only. Rotation: GHA Υ = 280.46061837° + 360.98564736629° × D (D = UT1 days from JD 2451545.0). Refraction: Bennett, R′ = cot(hₐ + 7.31/(hₐ + 4.4)) × (P/1010) × (283/(273 + T)), solved for apparent altitude; bars run from the true (perfect) position toward the apparent one, scaled by the bar scale. Horizon is the sea-level geometric horizon plus refraction; height-of-eye dip is not yet included. North/South tilts Earth about the 6h–18h axis of the fixed grid; the side facing the bottom of the disc (18h) moves north. Geostationary: the discs are rotated about the pole by −(GHA Υ − 280.1941°), so Earth stays where it was at the frozen moment and the star grid, hour marks and GPs turn westward instead; nothing physical changes, only the view. Panned and tilted map: an oblique equidistant cylindrical projection; the view is first turned about the pole by the pan angle, then the pole axis is rotated toward the viewer by 90° minus the axis angle, so the map centre sits at latitude 90° minus the axis angle on the pan meridian.</p></details>
+  <details class="src"><summary>Sources and method</summary><p class="note">Star positions: Yale Bright Star Catalogue 5th ed., J2000. Constellation lines: d3-celestial (Olaf Frohn), J2000. Quasars: ICRF3 S/X catalogue, Charlot et al. 2020, A&A 644, A159 (4,536 sources, 303 defining), positions at epoch 2015.0 in the ICRS, which the J2000 grid matches to about 0.02″; quasars show no measurable proper motion, so they never get error bars. CMB axis of evil: quadrupole/octopole alignment at galactic (l,b) ≈ (−100°, 60°), Land & Magueijo 2005 (arXiv astro-ph/0502237); CMB dipole (l,b) = (264.021°, 48.253°), Planck 2018; both converted to J2000 RA/Dec. Errors: IAU 2006 precession, IAU 1980 nutation (main terms, about 0.5″), BSC5 proper motion and parallax, annual aberration (κ = 20.49552″, circular orbit), diurnal aberration 0.32″ cos φ. Deflection of the vertical tilts the observer's zenith by ξ (north) and η (east); in automatic mode they are ξ = −(1/R)∂N/∂φ and η = −(1/(R cos φ))∂N/∂λ from the EGM96 geoid height N (NGA 15′ grid, via the egm96-universal package), bilinearly interpolated at the GPS position. GPS latitude is geodetic (ellipsoid normal), so the zenith already follows it; the geocentric-latitude difference (WGS84, up to 11.5′) is shown for reference only. Rotation: GHA Υ = 280.46061837° + 360.98564736629° × D (D = UT1 days from JD 2451545.0). Refraction: Bennett, R′ = cot(hₐ + 7.31/(hₐ + 4.4)) × (P/1010) × (283/(273 + T)), solved for apparent altitude; bars run from the true (perfect) position toward the apparent one, scaled by the bar scale. Horizon is the sea-level geometric horizon plus refraction; height-of-eye dip is not yet included. North/South tilts Earth about the 6h–18h axis of the fixed grid; the side facing the bottom of the disc (18h) moves north. Geostationary: the discs are rotated about the pole by −(GHA Υ − 280.1941°), so Earth stays where it was at the frozen moment and the star grid, hour marks and GPs turn westward instead; nothing physical changes, only the view. Panned and tilted map: an oblique equidistant cylindrical projection; the view is first turned about the pole by the pan angle, then the pole axis is rotated toward the viewer by 90° minus the axis angle, so the map centre sits at latitude 90° minus the axis angle on the pan meridian. With "Earth moves, stars fixed" the pan meridian is offset by −(GHA Υ − 280.1941°), which keeps every GP at a fixed place on the map while the land moves east.</p></details>
 </div>
 <script>
 {
 const D2R=Math.PI/180,R2D=180/Math.PI,SID=360.98564736629;
 const G0=280.46061837-SID*63.8/86400; // 2000-01-01 12:00 TT, dT 63.8 s
-const S={solo:true,G:G0,tilt:0,ob:{lon0:0,tilt:90},geo:false,step:1,sel:null,mag:4,land:true,lab:true,all:false,gp:true,con:false,obs:{lat:90,lon:-90},showObs:true,q:1,evil:true,ecl:true,line:true,hor:true,ref:true,ex:30,P:1010,T:10};
+const S={solo:true,G:G0,tilt:0,ob:{lon0:0,tilt:90},geo:false,obm:false,step:1,sel:null,mag:4,land:true,lab:true,all:false,gp:true,con:false,obs:{lat:90,lon:-90},showObs:true,q:1,evil:true,ecl:true,line:true,hor:true,ref:true,ex:30,P:1010,T:10};
 try{const o=JSON.parse(localStorage.getItem('northsky-obs'));if(o&&isFinite(o.lat)&&isFinite(o.lon))S.obs=o}catch(e){}
 // CMB directions, J2000 RA/Dec (converted from galactic): axis of evil l=2,3 at (l,b)=(-100,60) [Land & Magueijo 2005]; Planck 2018 dipole (264.021, 48.253)
 const EVIL=[{n:'Axis of evil',ra:172.899,de:3.961},{n:'Axis of evil (opposite end)',ra:352.899,de:-3.961},{n:'CMB dipole (toward)',ra:167.942,de:-6.944},{n:'CMB dipole (away)',ra:347.942,de:6.944}];
@@ -409,7 +410,7 @@ function readouts(){
     h+='<dt class="red">GP error, all on</dt><dd class="red">'+gd.toFixed(2)+'′ = '+gd.toFixed(2)+' nmi</dd><dt>GP with errors</dt><dd>'+dms(asinc(ge[2])*R2D,'N','S')+'<br>'+dms(wrap(Math.atan2(ge[1],ge[0])*R2D),'E','W')+'</dd>'}
   $('info').innerHTML=h+'</dl>';
 }
-const SKEY='northsky-settings-v1',SK=['solo','q','G','tilt','ob','geo','step','mag','land','lab','all','gp','con','obs','showObs','line','evil','ecl','hor','ref','ex','P','T'];
+const SKEY='northsky-settings-v1',SK=['solo','q','G','tilt','ob','geo','obm','step','mag','land','lab','all','gp','con','obs','showObs','line','evil','ecl','hor','ref','ex','P','T'];
 function snap(){const o={app:'northsky',v:1,S:{},EO,DV,DK:DK.k,EK:EK.k,ms:EK.ms,spd:typeof spd==='number'?spd:600};for(const k of SK)o.S[k]=S[k];return o}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(snap()))}catch(e){}},300)}
 let SAVED=null;try{SAVED=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
@@ -421,7 +422,7 @@ const SOLO_OFF={con:false,ecl:false,ref:false,line:false,lab:false,gp:false,all:
 function soloWrap(fn){if(!S.solo)return fn();const keep={},ek=EK.k,dk=DK.k,sel=S.sel;for(const k in SOLO_OFF){keep[k]=S[k];S[k]=SOLO_OFF[k]}EK.k=0;DK.k=0;S.sel=null;try{fn()}finally{Object.assign(S,keep);EK.k=ek;DK.k=dk;S.sel=sel}}
 let lastEk=60;
 function syncBar(){const pr=(id,v)=>$(id).setAttribute('aria-pressed',!!v);pr('tCon',S.con);pr('tQ',S.q>0);pr('tSolo',S.solo);pr('tHor',S.hor);pr('tGeo',S.geo);pr('tErr',EK.k>0);$('cCon').checked=S.con;$('cHor').checked=S.hor;$('iQ').value=String(S.q);$('iEk').value=String(EK.k)}
-function draw(){syncDov();syncBar();errState();$('bSolo').setAttribute('aria-pressed',!!S.solo);$('bSolo').textContent=S.solo?'Show all':'Solo';soloWrap(()=>{drawDisc(1);drawDisc(-1);drawMap($('omap'),S.ob)});readouts();oblReadout();save()}
+function draw(){syncDov();syncBar();errState();$('bSolo').setAttribute('aria-pressed',!!S.solo);$('bSolo').textContent=S.solo?'Show all':'Solo';soloWrap(()=>{drawDisc(1);drawDisc(-1);drawMap($('omap'),obView())});readouts();oblReadout();save()}
 const ro=new ResizeObserver(()=>draw());ro.observe($('discBox'));ro.observe($('discBoxS'));ro.observe($('omapBox'));
 
 // controls
@@ -489,19 +490,21 @@ dc.onpointermove=e=>{const r=dc.getBoundingClientRect(),x=e.clientX-r.left,y=e.c
 dc.onpointerup=e=>{const r=dc.getBoundingClientRect();if(drag&&!drag.moved){const s=pickDisc(e.clientX-r.left,e.clientY-r.top,hs);if(s){S.sel=s;draw()}}drag=null};
 dc.onpointerleave=()=>tip($(tid),null);}
 const oc=$('omap');
-oc.onpointermove=e=>{const r=oc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;tip($('tip4'),pickMap(x,y,'omapBox',S.ob),x,y)};
+oc.onpointermove=e=>{const r=oc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;tip($('tip4'),pickMap(x,y,'omapBox',obView()),x,y)};
 oc.onpointerleave=()=>tip($('tip4'),null);
-function oblReadout(){const o=S.ob;$('oPanV').textContent=(o.lon0>0?'+':'')+o.lon0+'°'+(o.lon0?(o.lon0>0?' E':' W'):'');$('oTiltV').textContent=o.tilt+'°';$('oCtr').textContent=shortLL(90-o.tilt,o.lon0);
+function obView(){return S.obm?{lon0:wrap(S.ob.lon0-(S.G-G0)),tilt:S.ob.tilt}:S.ob}
+function oblReadout(){const o=S.ob,v=obView();$('oStars').setAttribute('aria-pressed',!!S.obm);$('oPanV').textContent=(o.lon0>0?'+':'')+o.lon0+'°'+(o.lon0?(o.lon0>0?' E':' W'):'');$('oTiltV').textContent=o.tilt+'°';$('oCtr').textContent=shortLL(90-v.tilt,v.lon0)+(S.obm?' (stars fixed)':'');
   const yN=(90-o.tilt)/180*100;$('oPoleAt').textContent=o.tilt>=90?'top edge':Math.round(yN)+'% down the centre line';$('oPan').value=o.lon0;$('oTilt').value=o.tilt}
 $('oPan').oninput=e=>{S.ob={lon0:+e.target.value,tilt:S.ob.tilt};draw()};
 $('oTilt').oninput=e=>{S.ob={lon0:S.ob.lon0,tilt:+e.target.value};draw()};
 $('oReset').onclick=()=>{S.ob={lon0:0,tilt:90};draw()};
+$('oStars').onclick=()=>{S.obm=!S.obm;draw()};
 function buildPick(){const pk=$('iPick'),byName=(a,b)=>a[0].localeCompare(b[0]),nav=[],oth=[];
   for(const s of stars){if(s.nav)nav.push([s.nav,s]);else if(s.n)oth.push([s.n,s])}nav.sort(byName);oth.sort(byName);
   const grp=(t,l)=>'<optgroup label="'+t+'">'+l.map(([n,s])=>'<option value="'+s.hr+'">'+esc(n)+' · '+esc(s.b)+' · '+s.V.toFixed(1)+'</option>').join('')+'</optgroup>';
   pk.innerHTML='<option value="">Pick a star…</option>'+grp('Navigation stars',nav)+grp('Other named stars',oth)}
 $('iPick').onchange=e=>{const hr=+e.target.value;S.sel=stars.find(s=>s.hr===hr)||null;draw()};
-oc.onclick=e=>{const r=oc.getBoundingClientRect(),s=pickMap(e.clientX-r.left,e.clientY-r.top,'omapBox',S.ob);if(s){S.sel=s;draw()}};
+oc.onclick=e=>{const r=oc.getBoundingClientRect(),s=pickMap(e.clientX-r.left,e.clientY-r.top,'omapBox',obView());if(s){S.sel=s;draw()}};
 
 async function get(u){u='data/'+u;const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
 fetch('data/dov.txt').then(r=>r.ok?r.text():null).then(t=>{if(t){const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);DOV=new Int16Array(u.buffer);draw()}}).catch(()=>{});
