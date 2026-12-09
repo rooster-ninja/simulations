@@ -27,6 +27,11 @@ mirror-image toggle, "Earth moves, stars fixed": the pan meridian is offset
 by the same angle, so every GP stays put on the map and the land slides
 east as time steps.
 
+The star card breaks the selected star's GP error into its sources,
+including precession and nutation (each computed alone), names the largest
+part, and explains when a star near a pole shows a long east–west red tail
+on the flat map: there a degree of longitude is only 60 × cos(lat) nmi.
+
 Every deviation of the real sky of a chosen date from the perfect frozen
 grid is drawn as a red line, anchored at the J2000 position and pointing to
 the deviated one, with its own magnifier. Deflection of the vertical is drawn
