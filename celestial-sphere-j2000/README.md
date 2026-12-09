@@ -20,6 +20,10 @@ is seen from another side (an oblique equidistant cylindrical projection,
 centred on latitude 90° minus the angle on the pan meridian). A drop-down
 lists the navigation stars and every other named star alphabetically.
 
+"Geostationary" in the sky-layer bar holds Earth still on the discs and
+turns the star grid, hour marks and GPs westward instead; it is a view
+rotation by −(GHA Υ − 280.1941°), so nothing physical changes.
+
 Every deviation of the real sky of a chosen date from the perfect frozen
 grid is drawn as a red line, anchored at the J2000 position and pointing to
 the deviated one, with its own magnifier. Deflection of the vertical is drawn
