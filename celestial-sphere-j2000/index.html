@@ -64,6 +64,9 @@ input[type=text],input[type=number],input[type=datetime-local],select{font:17px 
 .obl .hs button[aria-pressed=true]{background:var(--act);color:#fff8e6;border-color:var(--act2);box-shadow:none}
 .obl .rd{font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 18px;grid-column:1/-1;font-variant-numeric:tabular-nums lining-nums}
 .obl .rd b{color:var(--ink);font-weight:600}
+.obl .infra{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:15px;color:var(--mute)}
+.obl .infra button[aria-pressed=true]{background:var(--act);color:#fff8e6;border-color:var(--act2);box-shadow:none}
+.obl .ramp{display:inline-block;width:160px;height:10px;border:1px solid #9c8050;vertical-align:middle;background:linear-gradient(90deg,#f6e8a6,#e7b35a 35%,#b8632a 65%,#6b2f1a 85%,#2a140c)}
 details.src{margin-top:14px;color:var(--mute)}details.src summary{cursor:pointer;color:var(--act);font-size:16px;min-height:32px}
 #load{color:var(--mute);font-style:italic}
 .tip{position:absolute;pointer-events:none;background:#2e2014f0;color:#fff4d6;border:1px solid #8a6a3c;border-radius:3px;padding:3px 8px;font-size:15px;white-space:nowrap;display:none;z-index:2}
@@ -163,14 +166,15 @@ details.src{margin-top:14px;color:var(--mute)}details.src summary{cursor:pointer
     <span></span>
     <div class="hs"><input type="range" id="oPan" min="-180" max="180" step="1" value="0" aria-label="Pan view east or west, degrees"><button id="oStars" type="button" aria-pressed="false">Earth moves, stars fixed</button><button id="oReset" type="button">Reset view</button></div>
     <div class="rd"><span>Pan <b id="oPanV">0°</b></span><span>Axis angle <b id="oTiltV">90°</b></span><span>Map centre <b id="oCtr"></b></span><span>North pole at <b id="oPoleAt"></b></span></div>
+    <div class="infra"><b style="color:var(--ink);font-variant:small-caps;letter-spacing:.04em">Infrastructure</b><button id="oDens" type="button" aria-pressed="true">Ship density</button><span id="oDensKey">fewer ships <i class="ramp"></i> more ships · IMF / World Bank AIS, 2015–2021, log scale</span></div>
   </div>
-  <details class="src"><summary>Sources and method</summary><p class="note">Star positions: Yale Bright Star Catalogue 5th ed., J2000. Constellation lines: d3-celestial (Olaf Frohn), J2000. Quasars: ICRF3 S/X catalogue, Charlot et al. 2020, A&A 644, A159 (4,536 sources, 303 defining), positions at epoch 2015.0 in the ICRS, which the J2000 grid matches to about 0.02″; quasars show no measurable proper motion, so they never get error bars. CMB axis of evil: quadrupole/octopole alignment at galactic (l,b) ≈ (−100°, 60°), Land & Magueijo 2005 (arXiv astro-ph/0502237); CMB dipole (l,b) = (264.021°, 48.253°), Planck 2018; both converted to J2000 RA/Dec. Errors: IAU 2006 precession, IAU 1980 nutation (main terms, about 0.5″), BSC5 proper motion and parallax, annual aberration (κ = 20.49552″, circular orbit), diurnal aberration 0.32″ cos φ. Deflection of the vertical tilts the observer's zenith by ξ (north) and η (east); in automatic mode they are ξ = −(1/R)∂N/∂φ and η = −(1/(R cos φ))∂N/∂λ from the EGM96 geoid height N (NGA 15′ grid, via the egm96-universal package), bilinearly interpolated at the GPS position. GPS latitude is geodetic (ellipsoid normal), so the zenith already follows it; the geocentric-latitude difference (WGS84, up to 11.5′) is shown for reference only. Rotation: GHA Υ = 280.46061837° + 360.98564736629° × D (D = UT1 days from JD 2451545.0). Refraction: Bennett, R′ = cot(hₐ + 7.31/(hₐ + 4.4)) × (P/1010) × (283/(273 + T)), solved for apparent altitude; bars run from the true (perfect) position toward the apparent one, scaled by the bar scale. Horizon is the sea-level geometric horizon plus refraction; height-of-eye dip is not yet included. North/South tilts Earth about the 6h–18h axis of the fixed grid; the side facing the bottom of the disc (18h) moves north. Geostationary: the discs are rotated about the pole by −(GHA Υ − 280.1941°), so Earth stays where it was at the frozen moment and the star grid, hour marks and GPs turn westward instead; nothing physical changes, only the view. Panned and tilted map: an oblique equidistant cylindrical projection; the view is first turned about the pole by the pan angle, then the pole axis is rotated toward the viewer by 90° minus the axis angle, so the map centre sits at latitude 90° minus the axis angle on the pan meridian. With "Earth moves, stars fixed" the pan meridian is offset by −(GHA Υ − 280.1941°), which keeps every GP at a fixed place on the map while the land moves east.</p></details>
+  <details class="src"><summary>Sources and method</summary><p class="note">Star positions: Yale Bright Star Catalogue 5th ed., J2000. Constellation lines: d3-celestial (Olaf Frohn), J2000. Quasars: ICRF3 S/X catalogue, Charlot et al. 2020, A&A 644, A159 (4,536 sources, 303 defining), positions at epoch 2015.0 in the ICRS, which the J2000 grid matches to about 0.02″; quasars show no measurable proper motion, so they never get error bars. CMB axis of evil: quadrupole/octopole alignment at galactic (l,b) ≈ (−100°, 60°), Land & Magueijo 2005 (arXiv astro-ph/0502237); CMB dipole (l,b) = (264.021°, 48.253°), Planck 2018; both converted to J2000 RA/Dec. Errors: IAU 2006 precession, IAU 1980 nutation (main terms, about 0.5″), BSC5 proper motion and parallax, annual aberration (κ = 20.49552″, circular orbit), diurnal aberration 0.32″ cos φ. Deflection of the vertical tilts the observer's zenith by ξ (north) and η (east); in automatic mode they are ξ = −(1/R)∂N/∂φ and η = −(1/(R cos φ))∂N/∂λ from the EGM96 geoid height N (NGA 15′ grid, via the egm96-universal package), bilinearly interpolated at the GPS position. GPS latitude is geodetic (ellipsoid normal), so the zenith already follows it; the geocentric-latitude difference (WGS84, up to 11.5′) is shown for reference only. Rotation: GHA Υ = 280.46061837° + 360.98564736629° × D (D = UT1 days from JD 2451545.0). Refraction: Bennett, R′ = cot(hₐ + 7.31/(hₐ + 4.4)) × (P/1010) × (283/(273 + T)), solved for apparent altitude; bars run from the true (perfect) position toward the apparent one, scaled by the bar scale. Horizon is the sea-level geometric horizon plus refraction; height-of-eye dip is not yet included. North/South tilts Earth about the 6h–18h axis of the fixed grid; the side facing the bottom of the disc (18h) moves north. Geostationary: the discs are rotated about the pole by −(GHA Υ − 280.1941°), so Earth stays where it was at the frozen moment and the star grid, hour marks and GPs turn westward instead; nothing physical changes, only the view. Ship density: IMF World Seaborne Trade Monitoring System analysis of hourly AIS positions, Jan 2015 to Feb 2021 (Cerdeiro, Komaromi, Liu and Saeed 2020), published by the World Bank as Global Shipping Traffic Density (CC BY 4.0); the 0.005° raster of all ship types was summed into 0.25° cells and drawn on a log scale, cells below 10⁶ positions left blank. Panned and tilted map: an oblique equidistant cylindrical projection; the view is first turned about the pole by the pan angle, then the pole axis is rotated toward the viewer by 90° minus the axis angle, so the map centre sits at latitude 90° minus the axis angle on the pan meridian. With "Earth moves, stars fixed" the pan meridian is offset by −(GHA Υ − 280.1941°), which keeps every GP at a fixed place on the map while the land moves east.</p></details>
 </div>
 <script>
 {
 const D2R=Math.PI/180,R2D=180/Math.PI,SID=360.98564736629;
 const G0=280.46061837-SID*63.8/86400; // 2000-01-01 12:00 TT, dT 63.8 s
-const S={solo:true,G:G0,tilt:0,ob:{lon0:0,tilt:90},geo:false,obm:false,step:1,sel:null,mag:4,land:true,lab:true,all:false,gp:true,con:false,obs:{lat:90,lon:-90},showObs:true,q:1,evil:true,ecl:true,line:true,hor:true,ref:true,ex:30,P:1010,T:10};
+const S={solo:true,G:G0,tilt:0,ob:{lon0:0,tilt:90},geo:false,obm:false,dens:true,step:1,sel:null,mag:4,land:true,lab:true,all:false,gp:true,con:false,obs:{lat:90,lon:-90},showObs:true,q:1,evil:true,ecl:true,line:true,hor:true,ref:true,ex:30,P:1010,T:10};
 try{const o=JSON.parse(localStorage.getItem('northsky-obs'));if(o&&isFinite(o.lat)&&isFinite(o.lon))S.obs=o}catch(e){}
 // CMB directions, J2000 RA/Dec (converted from galactic): axis of evil l=2,3 at (l,b)=(-100,60) [Land & Magueijo 2005]; Planck 2018 dipole (264.021, 48.253)
 const EVIL=[{n:'Axis of evil',ra:172.899,de:3.961},{n:'Axis of evil (opposite end)',ra:352.899,de:-3.961},{n:'CMB dipole (toward)',ra:167.942,de:-6.944},{n:'CMB dipole (away)',ra:347.942,de:6.944}];
@@ -332,6 +336,21 @@ let VIEW=null;
 const oblRot=v=>{const a=(90-v.tilt)*D2R,l=v.lon0*D2R;return{ca:Math.cos(a),sa:Math.sin(a),cl:Math.cos(l),sl:Math.sin(l)}};
 function oblV(x,y,z,r){const x1=x*r.cl+y*r.sl,y1=-x*r.sl+y*r.cl;return[x1*r.ca+z*r.sa,y1,-x1*r.sa+z*r.ca]}
 const mapXY=(lat,lon,W,H)=>{if(VIEW){const v=oblV(...vec(lat,lon),VIEW.r);return[(Math.atan2(v[1],v[0])*R2D+180)/360*W,(90-asinc(v[2])*R2D)/180*H]}return[(wrap(lon)+180)/360*W,(90-lat)/180*H]};
+// ship density (IMF/World Bank AIS 2015-2021): 1440 x 679 cells of 0.25 deg, level 0 = none, 1..255 = log10 of AIS positions
+let DEN=null,denCache=null,DENP=null;const DEN_W=1440,DEN_H=679,DEN_LON0=-180.0153,DEN_LAT0=85.0026;
+const DEN_LUT=(()=>{const st=[[0,[246,232,166]],[.35,[231,179,90]],[.65,[184,99,42]],[.85,[107,47,26]],[1,[42,20,12]]],L=new Uint8ClampedArray(256*4);
+  for(let k=1;k<256;k++){const t=(k-1)/254;let i=0;while(t>st[i+1][0])i++;const [t0,c0]=st[i],[t1,c1]=st[i+1],f=(t-t0)/(t1-t0);for(let j=0;j<3;j++)L[k*4+j]=c0[j]+(c1[j]-c0[j])*f;L[k*4+3]=Math.round(110+145*Math.min(1,t*1.6))}return L})();
+function denAt(lat,lon){if(!DEN)return 0;const r=Math.floor((DEN_LAT0-lat)/.25),c=Math.floor((((lon-DEN_LON0)%360)+360)%360/.25);return r<0||r>=DEN_H||c>=DEN_W?0:DEN[r*DEN_W+c]}
+function drawDensity(c,W,H){
+  const r=VIEW.r,key=[W,H,r.ca,r.sa,r.cl,r.sl].join();
+  if(!denCache||denCache.key!==key){const w=Math.round(W),h=Math.round(H),img=new ImageData(w,h),d=img.data,ca=r.ca,sa=r.sa,cl=r.cl,sl=r.sl,cosL=new Float64Array(w),sinL=new Float64Array(w);
+    for(let x=0;x<w;x++){const l=((x+.5)/w*360-180)*D2R;cosL[x]=Math.cos(l);sinL[x]=Math.sin(l)}
+    for(let y=0;y<h;y++){const p=(90-(y+.5)/h*180)*D2R,cp=Math.cos(p),sp=Math.sin(p);
+      for(let x=0;x<w;x++){const X=cp*cosL[x],Y=cp*sinL[x],Z=sp,x1=X*ca-Z*sa,z=X*sa+Z*ca,gx=x1*cl-Y*sl,gy=x1*sl+Y*cl,
+        k=denAt(Math.asin(Math.max(-1,Math.min(1,z)))*R2D,Math.atan2(gy,gx)*R2D);if(k){const o=(y*w+x)*4;d[o]=DEN_LUT[k*4];d[o+1]=DEN_LUT[k*4+1];d[o+2]=DEN_LUT[k*4+2];d[o+3]=DEN_LUT[k*4+3]}}}
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(img,0,0);denCache={key,cv}}
+  c.drawImage(denCache.cv,0,0,W,H)}
+function denPct(k){if(!DENP){DENP=new Float64Array(256);let n=0;for(const v of DEN)if(v){DENP[v]++;n++}let a=0;for(let i=1;i<256;i++){a+=DENP[i];DENP[i]=a/n}}return DENP[k]}
 function drawOblLand(c,W,H){
   const r=VIEW.r;c.beginPath();
   for(const [a,b] of landIdx){const xs=[],ys=[];let px=0,mn=1e9,mx=-1e9,sy=0;
@@ -358,7 +377,7 @@ function drawMap(cv,view){
   VIEW=view?{r:oblRot(view)}:null;
   const {c,W,H}=setup(cv),m=mat(),m0=mat(0),f=frame(m);
   c.fillStyle='#f1e7cd';c.fillRect(0,0,W,H);
-  if(VIEW){if(landV)drawOblLand(c,W,H);drawOblGrid(c,W,H)}else{
+  if(VIEW){if(landV)drawOblLand(c,W,H);if(S.dens&&DEN)drawDensity(c,W,H);drawOblGrid(c,W,H)}else{
   c.strokeStyle='rgba(90,64,32,.22)';c.lineWidth=.8;c.fillStyle='#7a6344';c.font='500 13px "EB Garamond",Georgia,serif';
   for(let lon=-180;lon<=180;lon+=30){const x=(lon+180)/360*W;c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();if(W>520&&lon>-180&&lon<180)c.fillText((lon>0?'+':'')+lon+'°',x+3,H-5)}
   for(let lat=-60;lat<=60;lat+=30){const y=(90-lat)/180*H;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();c.fillText((lat>0?'+':'')+lat+'°',3,y-3)}
@@ -420,7 +439,7 @@ function readouts(){
       tail+='</p>'}}
   $('info').innerHTML=h+'</dl>'+tail;
 }
-const SKEY='northsky-settings-v1',SK=['solo','q','G','tilt','ob','geo','obm','step','mag','land','lab','all','gp','con','obs','showObs','line','evil','ecl','hor','ref','ex','P','T'];
+const SKEY='northsky-settings-v1',SK=['solo','q','G','tilt','ob','geo','obm','dens','step','mag','land','lab','all','gp','con','obs','showObs','line','evil','ecl','hor','ref','ex','P','T'];
 function snap(){const o={app:'northsky',v:1,S:{},EO,DV,DK:DK.k,EK:EK.k,ms:EK.ms,spd:typeof spd==='number'?spd:600};for(const k of SK)o.S[k]=S[k];return o}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(snap()))}catch(e){}},300)}
 let SAVED=null;try{SAVED=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
@@ -500,15 +519,19 @@ dc.onpointermove=e=>{const r=dc.getBoundingClientRect(),x=e.clientX-r.left,y=e.c
 dc.onpointerup=e=>{const r=dc.getBoundingClientRect();if(drag&&!drag.moved){const s=pickDisc(e.clientX-r.left,e.clientY-r.top,hs);if(s){S.sel=s;draw()}}drag=null};
 dc.onpointerleave=()=>tip($(tid),null);}
 const oc=$('omap');
-oc.onpointermove=e=>{const r=oc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;tip($('tip4'),pickMap(x,y,'omapBox',obView()),x,y)};
+oc.onpointermove=e=>{const r=oc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,s=pickMap(x,y,'omapBox',obView()),el=$('tip4');
+  if(s||!S.dens||!DEN)return tip(el,s,x,y);
+  const v=obView(),rr=oblRot(v),p=(90-y/r.height*180)*D2R,l=(x/r.width*360-180)*D2R,X=Math.cos(p)*Math.cos(l),Y=Math.cos(p)*Math.sin(l),Z=Math.sin(p),x1=X*rr.ca-Z*rr.sa,z=X*rr.sa+Z*rr.ca,lat=asinc(z)*R2D,lon=Math.atan2(x1*rr.sl+Y*rr.cl,x1*rr.cl-Y*rr.sl)*R2D,k=denAt(lat,lon);
+  if(!k){el.style.display='none';return}el.textContent=shortLL(lat,lon)+' · ship traffic busier than '+Math.round(denPct(k)*100)+'% of cells';el.style.display='block';el.style.left=(x+12)+'px';el.style.top=(y+12)+'px'};
 oc.onpointerleave=()=>tip($('tip4'),null);
 function obView(){return S.obm?{lon0:wrap(S.ob.lon0-(S.G-G0)),tilt:S.ob.tilt}:S.ob}
-function oblReadout(){const o=S.ob,v=obView();$('oStars').setAttribute('aria-pressed',!!S.obm);$('oPanV').textContent=(o.lon0>0?'+':'')+o.lon0+'°'+(o.lon0?(o.lon0>0?' E':' W'):'');$('oTiltV').textContent=o.tilt+'°';$('oCtr').textContent=shortLL(90-v.tilt,v.lon0)+(S.obm?' (stars fixed)':'');
+function oblReadout(){const o=S.ob,v=obView();$('oStars').setAttribute('aria-pressed',!!S.obm);$('oDens').setAttribute('aria-pressed',!!S.dens);$('oDensKey').style.opacity=S.dens?1:.45;$('oPanV').textContent=(o.lon0>0?'+':'')+o.lon0+'°'+(o.lon0?(o.lon0>0?' E':' W'):'');$('oTiltV').textContent=o.tilt+'°';$('oCtr').textContent=shortLL(90-v.tilt,v.lon0)+(S.obm?' (stars fixed)':'');
   const yN=(90-o.tilt)/180*100;$('oPoleAt').textContent=o.tilt>=90?'top edge':Math.round(yN)+'% down the centre line';$('oPan').value=o.lon0;$('oTilt').value=o.tilt}
 $('oPan').oninput=e=>{S.ob={lon0:+e.target.value,tilt:S.ob.tilt};draw()};
 $('oTilt').oninput=e=>{S.ob={lon0:S.ob.lon0,tilt:+e.target.value};draw()};
 $('oReset').onclick=()=>{S.ob={lon0:0,tilt:90};draw()};
 $('oStars').onclick=()=>{S.obm=!S.obm;draw()};
+$('oDens').onclick=()=>{S.dens=!S.dens;draw()};
 function buildPick(){const pk=$('iPick'),byName=(a,b)=>a[0].localeCompare(b[0]),nav=[],oth=[];
   for(const s of stars){if(s.nav)nav.push([s.nav,s]);else if(s.n)oth.push([s.n,s])}nav.sort(byName);oth.sort(byName);
   const grp=(t,l)=>'<optgroup label="'+t+'">'+l.map(([n,s])=>'<option value="'+s.hr+'">'+esc(n)+' · '+esc(s.b)+' · '+s.V.toFixed(1)+'</option>').join('')+'</optgroup>';
@@ -518,6 +541,7 @@ oc.onclick=e=>{const r=oc.getBoundingClientRect(),s=pickMap(e.clientX-r.left,e.c
 
 async function get(u){u='data/'+u;const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
 fetch('data/dov.txt').then(r=>r.ok?r.text():null).then(t=>{if(t){const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);DOV=new Int16Array(u.buffer);draw()}}).catch(()=>{});
+fetch('data/density.png').then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b)).then(im=>{if(!im)return;const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height).data;DEN=new Uint8Array(im.width*im.height);for(let i=0;i<DEN.length;i++)DEN[i]=d[i*4];denCache=null;draw()}).catch(()=>{});
 get('icrf3.json').then(a=>{QSO=a.map(o=>Object.assign(o,{v:vec(o.de,o.ra)}));draw()}).catch(()=>{});
 Promise.all([get('stars.json'),get('land.json'),get('cons.json')]).then(([st,land,cn])=>{
   stars=st.map(s=>Object.assign(s,{v:vec(s.de,s.ra)}));buildPick();

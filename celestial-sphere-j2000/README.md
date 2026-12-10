@@ -32,6 +32,11 @@ including precession and nutation (each computed alone), names the largest
 part, and explains when a star near a pole shows a long east–west red tail
 on the flat map: there a degree of longitude is only 60 × cos(lat) nmi.
 
+Under "Infrastructure" the map can shade global ship traffic density with a
+straw-to-umber colour gradient (log scale), reprojected for any pan and
+axis angle. Hovering open water shows how busy that cell is compared with
+all other cells.
+
 Every deviation of the real sky of a chosen date from the perfect frozen
 grid is drawn as a red line, anchored at the J2000 position and pointing to
 the deviated one, with its own magnifier. Deflection of the vertical is drawn
@@ -79,4 +84,13 @@ them to a JSON file; "Load presets" reads one back.
 - `data/cons.json`: constellation lines from d3-celestial (Olaf Frohn).
 - `data/dov.txt`: ξ/η from the EGM96 geoid (NIMA 1998), base64 int16 in
   0.01″, 721 × 1440 grid, 0.25° steps.
+- `data/density.png`: global ship traffic density, IMF World Seaborne
+  Trade Monitoring System analysis of hourly AIS positions, Jan 2015 to
+  Feb 2021 (Cerdeiro, Komaromi, Liu and Saeed 2020), published by the World
+  Bank as Global Shipping Traffic Density (CC BY 4.0). The 0.005° raster of
+  all ship types is summed into 0.25° cells (1440 × 679, from 85.0° N to
+  84.7° S) and stored as 8-bit levels: 0 = under 10⁶ positions, 1–255 =
+  log10 of the count from 6.0 to 10.8.
 - `scripts/prep.py`: builds the star file from the catalogue download.
+- `scripts/density.py`: builds `data/density.png` from the World Bank
+  `shipdensity_global.tif`.
