@@ -37,6 +37,12 @@ straw-to-umber colour gradient (log scale), reprojected for any pan and
 axis angle. Hovering open water shows how busy that cell is compared with
 all other cells.
 
+A CMB dipole layer joins the dipole's toward and away ends (antipodes)
+along the great circle through the celestial pole, marks its midpoint as
+the "dipole center axis" (RA 11h 11.8m, Dec +83.06°, 90° from both ends,
+with its GP), and draws the dashed great circle that crosses the line there
+at 90°: every point on it is 90° from both ends.
+
 Every deviation of the real sky of a chosen date from the perfect frozen
 grid is drawn as a red line, anchored at the J2000 position and pointing to
 the deviated one, with its own magnifier. Deflection of the vertical is drawn
