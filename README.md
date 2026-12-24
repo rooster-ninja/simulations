@@ -21,6 +21,7 @@ https://rooster-ninja.github.io/simulations/
 | Fibre ping and the figure of the Earth | [fiber-ping-earth-shape/](https://rooster-ninja.github.io/simulations/fiber-ping-earth-shape/) |
 | Building Gauss's Great Triangle | [gauss-great-triangle/](https://rooster-ninja.github.io/simulations/gauss-great-triangle/) |
 | Three level planes and the angle excess | [level-planes-excess/](https://rooster-ninja.github.io/simulations/level-planes-excess/) |
+| What does a theodolite actually measure? | [what-a-theodolite-measures/](https://rooster-ninja.github.io/simulations/what-a-theodolite-measures/) |
 
 ## Layout
 

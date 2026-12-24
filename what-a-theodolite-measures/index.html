@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What Does a Theodolite Actually Measure?</title>
+<meta property="og:title" content="What Does a Theodolite Actually Measure?">
+<meta property="og:description" content="Three theodolites, one triangle of light. Lean each plumb line on its own and watch the level discs read more than the light triangle holds. The instrument reads the direction of gravity; the equal thirds and the sphere are assumed.">
+<meta name="theme-color" content="#efe5cc">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{
+  --bg:#efe5cc; --card:#f3ead4; --plate:#f8f1de; --ink:#2a2017; --muted:#6f5f49; --rule:#b8a783;
+  --accent:#2c5a78; --orange:#a9701c; --red:#a3371f; --purple:#5a4879; --station:#33295f;
+  --e1:#d9dfc2; --e2:#a8bf98; --e3:#5c8c66; --e4:#2c5741; --estroke:#2c5741;
+  --bar:#2a2017; --bar-ink:#efe5cc;
+  --f-display:"Old Standard TT","Century Schoolbook",Georgia,"Times New Roman",serif; --f-body:"Old Standard TT","Century Schoolbook",Georgia,serif; --f-mono:"Old Standard TT","Century Schoolbook",Georgia,serif; --f-title:"IM Fell English","Old Standard TT",Georgia,serif; --f-sc:"IM Fell English SC","Old Standard TT",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1b1711; --card:#221d15; --plate:#28221a; --ink:#eadfc6; --muted:#a89a80; --rule:#4a4030;
+  --accent:#8db4cc; --orange:#d9a04e; --red:#d9735a; --purple:#a892cf; --station:#c3b8ea;
+  --e1:#2b3a2c; --e2:#3d5c44; --e3:#5c8c66; --e4:#9cc7a3; --estroke:#9cc7a3;
+  --bar:#0f0d09; --bar-ink:#eadfc6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1b1711; --card:#221d15; --plate:#28221a; --ink:#eadfc6; --muted:#a89a80; --rule:#4a4030;
+  --accent:#8db4cc; --orange:#d9a04e; --red:#d9735a; --purple:#a892cf; --station:#c3b8ea;
+  --e1:#2b3a2c; --e2:#3d5c44; --e3:#5c8c66; --e4:#9cc7a3; --estroke:#9cc7a3;
+  --bar:#0f0d09; --bar-ink:#eadfc6; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px;padding-top:28px}
+.back{margin:0 0 14px;font-family:var(--f-mono);font-size:13px}.back a{color:var(--muted);text-decoration:none}.back a:hover{color:var(--accent)}
+.eyebrow{font-family:var(--f-mono);font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,5.4vw,56px);line-height:1.04;letter-spacing:-.01em;margin:10px 0 0;text-wrap:balance;max-width:22ch}
+.sub{color:var(--ink);font-size:18px;max-width:66ch;margin:14px 0 0}
+.panel{background:var(--card);border:1.5px solid var(--rule);border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.ptitle{font-family:var(--f-mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);font-weight:500}
+.svgbox{background:var(--plate);border:1.5px solid var(--rule);border-radius:12px;overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto;min-width:620px}
+.cvbox{background:var(--plate);border:1.5px solid var(--rule);border-radius:12px;position:relative;touch-action:none}
+.cvbox canvas{display:block;width:100%;height:480px;cursor:grab}
+.cvbox canvas:active{cursor:grabbing}
+.hint{position:absolute;right:12px;bottom:8px;font-family:var(--f-mono);font-size:11.5px;color:var(--muted);pointer-events:none}
+.math{font-family:var(--f-display);font-style:italic;font-size:19px;text-align:center;line-height:1.7;overflow-x:auto;padding:2px 4px}
+svg text{font-family:var(--f-mono)}
+svg text:not([fill]){fill:var(--ink)}
+.prose a,.cap a{color:var(--accent)}
+details.mx .cap{max-width:76ch}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px 22px}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label,.lab{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.16em;font-size:12.5px;color:var(--muted)}
+.ctl .val{font-family:var(--f-display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 13.5px var(--f-mono);letter-spacing:.05em;color:var(--ink);background:var(--card);border:1.5px solid var(--rule);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{border-color:var(--accent);color:var(--accent)}
+.chk{font-family:var(--f-mono);font-size:13px;color:var(--ink);display:inline-flex;gap:6px;align-items:center;margin-right:14px}
+select{font:500 13.5px var(--f-mono);color:var(--ink);background:var(--card);border:1.5px solid var(--rule);border-radius:10px;padding:7px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:16px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cap{font-size:16px;margin:0;max-width:74ch}
+.note{font-family:var(--f-mono);font-size:12.5px;color:var(--red);min-height:1em}
+.readout{background:var(--card);border:1.5px solid var(--rule);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 22px}
+@media (max-width:1000px){.readout{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.readout{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.kv .v{font-size:17px}.cvbox canvas{height:360px}}
+.kv .k{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--muted)}
+.kv .v{font-family:var(--f-display);font-weight:700;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+.kv .s{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.kv.hl .v{color:var(--e4)}
+.prose p{margin:0 0 10px;max-width:74ch}.prose p:last-child{margin:0}
+ol.steps{margin:0;padding-left:22px;max-width:74ch}ol.steps li{margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-family:var(--f-display);font-variant:small-caps;font-weight:700;letter-spacing:.03em;text-align:left;border-bottom:1.5px solid var(--rule);padding:8px 10px;font-size:16px}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cur td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tablebox{overflow-x:auto}
+details.src{background:var(--bar);color:var(--bar-ink);border-radius:12px;padding:14px 18px;font-family:var(--f-mono);font-size:14px}
+details.src summary{cursor:pointer;font-weight:600}
+details.mx{border:1.5px solid var(--rule);border-radius:12px;background:var(--plate);padding:12px 16px}
+details.mx summary{cursor:pointer;font-family:var(--f-mono);font-size:13.5px;letter-spacing:.06em;color:var(--accent);font-weight:600}
+details.mx .stp{margin:14px 0 0;max-width:76ch}
+details.mx .stp b{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+details.mx .eq{font-family:var(--f-display);font-style:italic;font-size:18px;line-height:1.7;margin:4px 0 2px 14px;overflow-x:auto;white-space:nowrap}
+details.mx .num{font-family:var(--f-mono);font-size:13px;color:var(--e4);margin:2px 0 0 14px;max-width:96ch}
+details.mx table.mat td{border:none;padding:1px 10px;font-family:var(--f-mono);font-size:12.5px;text-align:right}
+details.mx table.mat{width:auto;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);margin:4px 0 0 14px}
+details.src ul{margin:12px 0 0;padding-left:18px;font-family:var(--f-body);font-size:14px;line-height:1.6}
+details.src a{color:var(--bar-ink)}
+
+
+/* ---- brief ---- */
+.math .eq{display:inline-block;margin:0 12px;white-space:nowrap}
+.tablebox{scrollbar-width:thin}
+.panel.assumed,.readout.assumed{border:2px solid var(--red);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--red);position:relative}
+.assumed .stamp{display:block;margin:0 auto 12px;width:max-content;max-width:100%;font-family:var(--f-sc);letter-spacing:.14em;font-size:14px;color:var(--red);border:1.5px solid var(--red);padding:3px 12px;transform:rotate(-1.2deg)}
+.panel.flat{border:2px solid var(--e4);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--e4)}
+.flat .stamp{display:block;margin:0 auto 12px;width:max-content;max-width:100%;font-family:var(--f-sc);letter-spacing:.14em;font-size:14px;color:var(--e4);border:1.5px solid var(--e4);padding:3px 12px;transform:rotate(1.2deg)}
+.flat .anote{font-style:italic;text-align:center;margin:12px auto 0;max-width:68ch;color:var(--e4)}
+.assumed .anote{font-style:italic;text-align:center;margin:12px auto 0;max-width:68ch;color:var(--red)}
+.brief{margin-top:18px}
+.brief ul{margin:10px 0 0;padding-left:20px}
+.brief li{margin:5px 0}
+/* ---- 1800s treatise styling ---- */
+body{font-size:17.5px;line-height:1.5;background-image:radial-gradient(ellipse at 50% 30%,transparent 55%,rgba(110,80,30,.10))}
+header{text-align:center;border-bottom:4px double var(--ink);padding-bottom:20px}
+header::after{content:"❦";display:block;font-size:22px;color:var(--muted);margin-top:10px}
+.back{text-align:left;font-style:italic;font-size:15px}
+.eyebrow{font-family:var(--f-sc);font-size:17px;letter-spacing:.22em;text-transform:none;color:var(--ink)}
+h1{font-family:var(--f-title);font-weight:400;font-size:clamp(34px,5.6vw,60px);letter-spacing:0;max-width:none;margin:12px auto 0}
+.sub{margin:16px auto 0;font-style:italic;font-size:18.5px;max-width:64ch;text-align:justify;hyphens:auto}
+.panel,.readout{border:1px solid var(--ink);border-radius:0;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--rule);padding:22px 22px 20px}
+.ptitle{font-family:var(--f-sc);font-size:19px;letter-spacing:.08em;text-transform:none;text-align:center;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.ptitle .sec{font-family:var(--f-title);font-style:italic;margin-right:6px}
+.svgbox,.cvbox{border:1px solid var(--ink);border-radius:0;box-shadow:inset 0 0 0 4px var(--plate),inset 0 0 0 5px var(--rule)}
+.wrap{counter-reset:fig}
+.svgbox,.cvbox{counter-increment:fig}
+.svgbox::after{content:"Fig. " counter(fig) ".";display:block;text-align:center;font-style:italic;font-size:14px;color:var(--muted);padding:0 0 10px;position:sticky;left:0}
+.cvbox::after{content:"Fig. " counter(fig) ".";position:absolute;left:14px;bottom:9px;font-style:italic;font-size:14px;color:var(--muted);pointer-events:none}
+.hint{font-style:italic;font-size:13px;right:14px;bottom:9px}
+.cap{font-size:17px;text-align:justify;hyphens:auto}
+.prose p{text-align:justify;hyphens:auto}
+.math{font-size:20px}
+.ctl label,.lab,.kv .k{font-family:var(--f-sc);text-transform:none;letter-spacing:.1em;font-size:14.5px}
+.ctl .val,.kv .v{font-family:var(--f-display)}
+.kv .s,.legend,.chk,.note{font-family:var(--f-body);font-style:italic;font-size:14.5px}
+.chk{font-style:normal;font-size:15.5px}
+button,select{font:400 15px var(--f-body);letter-spacing:.02em;border:1px solid var(--ink);border-radius:0;background:var(--plate);padding:6px 12px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=range],input[type=checkbox]{accent-color:var(--ink)}
+th{font-family:var(--f-sc);font-variant:normal;font-weight:400;border-bottom:3px double var(--ink);border-top:1px solid var(--ink)}
+td{border-bottom:1px solid var(--rule)}
+td.n,th.n{font-family:var(--f-body)}
+tbody tr:last-child td{border-bottom:1px solid var(--ink)}
+svg text{font-family:var(--f-body)}
+details.mx{border:1px solid var(--ink);border-radius:0}
+details.mx summary{font-family:var(--f-sc);font-size:16px;color:var(--ink);letter-spacing:.06em;font-weight:400}
+details.mx .stp b{font-family:var(--f-sc);text-transform:none;font-size:15.5px;letter-spacing:.06em;color:var(--ink);font-weight:400}
+details.mx .num{font-family:var(--f-body);font-size:15px}
+details.mx table.mat td{font-family:var(--f-body);font-size:14.5px}
+details.src{border-radius:0;font-family:var(--f-sc);font-size:16px;border:1px solid var(--ink);box-shadow:inset 0 0 0 3px var(--bar),inset 0 0 0 4px var(--muted)}
+details.src summary{font-weight:400;letter-spacing:.08em}
+details.src ul{font-size:15.5px}
+.prose a,.cap a,.back a{color:var(--accent)}
+@media (max-width:560px){.kv .v{font-size:17px}.panel,.readout{padding:16px 14px}}
+.ptitle.sub2{margin-top:14px;border-top:1px solid var(--rule);padding-top:14px;font-style:italic;font-family:var(--f-title);font-size:22px;letter-spacing:.02em}
+.cap,.prose p,ol.steps,details.mx .cap{max-width:96ch;margin-left:auto;margin-right:auto}
+.prose p{margin-bottom:10px}
+.prose p:last-child{margin:0 auto}
+.panel .readout{box-shadow:none;border:none;padding:8px 0 0}
+ol.steps li{text-align:justify}
+@media(max-width:640px){
+  .tablebox table{min-width:560px}
+  .tablebox table:has(th:nth-child(4)){min-width:680px}
+  .tablebox::after{content:"swipe the table sideways →";display:block;font-style:italic;font-size:12.5px;color:var(--muted);text-align:right;padding-top:4px;position:sticky;left:0}
+  .wrap .prose p,.wrap .cap,.wrap .steps li,.wrap .sub,.wrap .prose li{text-align:left;hyphens:manual}
+  .math{font-size:17px}.math .eq{margin:0 4px}
+}
+/* ---- this page ---- */
+.lean{display:grid;grid-template-columns:auto minmax(90px,1fr) 52px 60px 70px;gap:8px 14px;align-items:center;font-variant-numeric:tabular-nums}
+.lean .h{font-family:var(--f-sc);font-size:14px;color:var(--muted);text-align:right;line-height:1.15}
+.lean label{font-family:var(--f-sc);letter-spacing:.06em;font-size:15.5px}
+.lean output{text-align:right}
+#say{font-style:italic;text-align:center;min-height:1.6em;margin:0}
+#fig{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#fig:active{cursor:grabbing}
+#play{min-width:112px}
+td .sw{display:inline-block;width:14px;height:11px;margin-right:8px;vertical-align:-1px}
+tr.tot td{font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.two h3{font-family:var(--f-title);font-style:italic;font-weight:400;font-size:21px;margin:0 0 6px}
+.two ol{margin:0;padding-left:22px}.two li{margin:0 0 6px}
+@media(max-width:640px){
+  .lean{grid-template-columns:auto minmax(80px,1fr) 40px 44px;gap:10px 8px}
+  .lean>:nth-child(5n+4){display:none}
+  .two{grid-template-columns:minmax(0,1fr)}
+  #figbox svg{min-width:0}#figbox text{font-size:21px}
+  .wrap .tablebox.fit table{min-width:0;font-size:14px}.tablebox.fit::after{display:none}.fit td,.fit th{padding:7px 4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="back"><a href="../">← All simulations</a></p>
+    <p class="eyebrow">Of light, level and gravity</p>
+    <h1>What does a theodolite actually measure?</h1>
+    <p class="sub">Three instruments stand at the corners of a triangle and sight one another. The light between them makes a flat triangle of exactly 180°, yet the three angles they read may sum to more. Lean each plumb line by hand, and see where the extra comes from and what must be supposed before it is called a sphere.</p>
+  </header>
+
+  <section class="panel prose brief">
+    <div class="ptitle"><span class="sec">In brief.</span></div>
+    <ul>
+      <li><b>The light makes a flat triangle.</b> Three straight sight lines close into a triangle whose corners sum to exactly 180°, whatever lies beneath them.</li>
+      <li><b>The theodolite does not read that triangle’s corners.</b> It reads each corner laid down on its own level disc, and the disc is set by the plumb line.</li>
+      <li><b>So each reading is a horizontal angle, referenced to the light triangle.</b> That triangle is the one thing all three stations share.</li>
+      <li><b>What is being sensed is the direction of gravity</b> at three points. The excess over 180° is the mark of three plumb lines that are not parallel.</li>
+      <li><b>ε/3 is an assumption.</b> The angles give one total. Sharing it equally among the corners is not a reading.</li>
+      <li><b>The sphere is an assumption.</b> The total does not say where the plumb lines meet, or whether they meet at all.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="ptitle"><span class="sec">§ I.</span> Three theodolites, each levelled to its own plumb line</div>
+    <p class="cap">The stations, the distances and the light never move. Lean any plumb line and its disc tips to stay square to it. Each telescope then swings from one station to the other, and the disc records how far it turned.</p>
+    <div class="row" id="ctl"><button id="play">Pause</button><button data-j="0">Theodolite A</button><button data-j="1">Theodolite B</button><button data-j="2">Theodolite C</button></div>
+    <p id="say" aria-live="polite" aria-atomic="true"></p>
+    <div class="svgbox" id="figbox"><svg id="fig" viewBox="0 0 760 430" role="img" aria-labelledby="ft fd"><title id="ft">Three theodolites on levelled discs</title><desc id="fd">The light triangle joins stations A, B and C. On each disc one sector is the light angle and a second sector is the extra angle caused by the lean of that station’s plumb line. A dial shows the working disc face on.</desc><g id="sc"></g></svg></div>
+    <div class="legend"><span><i style="background:var(--orange)"></i>Light path, and its angle laid on the disc</span><span><i style="background:var(--purple)"></i>Extra angle from the lean</span><span><i style="background:var(--accent)"></i>Level disc, square to the plumb line</span><span><i style="background:var(--station)"></i>Plumb line</span><span>Drag the figure to turn it.</span></div>
+    <div class="lean">
+      <span></span><span></span><span class="h">lean</span><span class="h">slope</span><span class="h">× scale†</span>
+      <label for="t0">Lean at A</label><input type="range" id="t0" min="-45" max="45" step="1" value="45"><output id="a0"></output><output id="p0"></output><output id="m0"></output>
+      <label for="t1">Lean at B</label><input type="range" id="t1" min="-45" max="45" step="1" value="20"><output id="a1"></output><output id="p1"></output><output id="m1"></output>
+      <label for="t2">Lean at C</label><input type="range" id="t2" min="-45" max="45" step="1" value="0"><output id="a2"></output><output id="p2"></output><output id="m2"></output>
+      <label for="y">Turn the view</label><input type="range" id="y" min="-30" max="30" step="1" value="-8"><output id="yo"></output><span></span><span></span>
+    </div>
+    <div class="row"><button data-p="0,0,0">All parallel</button><button data-p="45,0,0">Only A leans</button><button data-p="45,20,0">All different</button><button data-p="30,30,30">Three alike, 30°</button><button data-p="45,45,45">Three alike, 45°</button></div>
+    <div class="tablebox fit"><table>
+      <thead><tr><th></th><th class="n">A</th><th class="n">B</th><th class="n">C</th><th class="n">Sum</th></tr></thead>
+      <tbody>
+      <tr><td><span class="sw" style="background:var(--orange)"></span>Light angle</td><td class="n" id="l0"></td><td class="n" id="l1"></td><td class="n" id="l2"></td><td class="n" id="ls"></td></tr>
+      <tr><td><span class="sw" style="background:var(--purple)"></span>Extra from the lean</td><td class="n" id="x0"></td><td class="n" id="x1"></td><td class="n" id="x2"></td><td class="n" id="xs"></td></tr>
+      <tr class="tot"><td>What the theodolite reads</td><td class="n" id="d0"></td><td class="n" id="d1"></td><td class="n" id="d2"></td><td class="n" id="ds"></td></tr>
+      </tbody></table></div>
+    <p class="cap">† How many times larger the lean is than the one <em>predicted</em> for a triangle of 100 km sides on a sphere of 6,371 km: 0.52°, or a slope of 0.9%. The figure is hugely exaggerated; that triangle’s excess would be about 22″. The orange sector is the light angle copied onto the disc for comparison. The angle itself lies up in the plane of the light. A negative lean tips the plumb line the other way, and gives the same reading.</p>
+  </section>
+
+  <section class="panel prose">
+    <div class="ptitle"><span class="sec">§ II.</span> The light triangle is the reference triangle</div>
+    <p>Three stations sight one another. Each sight line is a straight path of light (refraction set aside), and three straight lines joining three points always lie in one plane. Their corners sum to 180°. This is Euclid’s triangle, hung in the air between the instruments, and nothing about the ground or about gravity enters into it.</p>
+    <p>It matters because it is <b>common to all three stations</b>. The level discs are not: each is private to its own plumb line, and no two need be parallel. To compare the three discs there must be something they all touch, and that is the light. Every horizontal angle in a survey is a corner of the light triangle, as seen looking straight down one station’s own plumb line.</p>
+    <p>Hence the excess has a plain meaning. It is the sum of the three disc readings, less the 180° that the light triangle must hold. It measures how far the discs disagree with the plane of the light, not any bending of the light and not any lengthening of the sides.</p>
+    <div class="math">excess &nbsp;=&nbsp; (reading<sub>A</sub> + reading<sub>B</sub> + reading<sub>C</sub>) − 180°</div>
+  </section>
+
+  <section class="panel prose">
+    <div class="ptitle"><span class="sec">§ III.</span> What one disc adds</div>
+    <p>A telescope on a level instrument tips up and down freely, and the disc does not record the tipping. It records only turning about the plumb line. When the disc is tipped along the corner’s middle line, as in Fig. 1, the light angle <em>a</em> and the reading <em>r</em> are joined by the lean <em>λ</em>:</p>
+    <div class="math"><span class="eq">tan(r/2) = tan(a/2) ÷ cos λ</span> <span class="eq">extra ≈ ½ sin a · λ² &nbsp;(small λ, radians)</span></div>
+    <p>There is no fixed ratio of lean to extra: it grows as the square of the lean. A disc can also lean <em>sideways</em>, across the corner, and then it reads <b>less</b> than the light angle. The general rule, with <em>H</em> and <em>h</em> the heights of the two targets above that station’s level, is Delambre’s:</p>
+    <div class="math">cos a = cos r · cos H · cos h + sin H · sin h</div>
+    <p>So a corner’s own share can be found, if the light angle or the two zenith distances were also taken there. Even then it is a share <em>relative to the light triangle</em>, and part of it comes from the stations standing at unequal heights. With parallel plumb lines that part cancels round the triangle, and only the total is left to speak of the plumb lines.</p>
+  </section>
+
+  <section class="panel assumed">
+    <span class="stamp">An assumption, not a reading</span>
+    <div class="ptitle"><span class="sec">§ IV.</span> Dividing the excess by three</div>
+    <p class="anote">The three readings give one total, ε. Taking ε/3 from each corner supposes that each had an equal share. The table does this to the leans now set in Fig. 1.</p>
+    <div class="tablebox fit"><table>
+      <thead><tr><th></th><th class="n">A</th><th class="n">B</th><th class="n">C</th></tr></thead>
+      <tbody>
+      <tr><td>True extra at the corner</td><td class="n" id="e0"></td><td class="n" id="e1"></td><td class="n" id="e2"></td></tr>
+      <tr><td>Extra supposed by ε/3</td><td class="n" id="f0"></td><td class="n" id="f1"></td><td class="n" id="f2"></td></tr>
+      <tr class="tot"><td>Error made at the corner</td><td class="n" id="g0"></td><td class="n" id="g1"></td><td class="n" id="g2"></td></tr>
+      <tr><td>True lean</td><td class="n" id="h0"></td><td class="n" id="h1"></td><td class="n" id="h2"></td></tr>
+      <tr><td>Lean supposed by ε/3</td><td class="n" id="i0"></td><td class="n" id="i1"></td><td class="n" id="i2"></td></tr>
+      </tbody></table></div>
+    <p class="cap" id="verdict" aria-live="polite"></p>
+    <p class="cap">In fairness to the surveyors: ε/3 is Legendre’s theorem, and on a small triangle drawn on a sphere it is a very good rule. But the sphere must be granted first. The theorem cannot then be called as a witness for it.</p>
+  </section>
+
+  <section class="panel prose">
+    <div class="ptitle"><span class="sec">§ V.</span> How surveyors reduce to a flat triangle</div>
+    <p>Every length in a triangulation is worked by plane trigonometry, so the readings must first be brought down to a flat triangle of exactly 180°. The two surveys came at it from opposite sides.</p>
+    <div class="two">
+      <div><h3>French, 1790s: the tilted circle</h3><ol>
+        <li>Borda’s circle is tilted until both signals lie in its plane, so it reads the light angle itself.</li>
+        <li>Zenith distances are taken to both signals.</li>
+        <li>The angle is reduced to the horizon by the rule in § III.</li>
+        <li>The horizontal angle is then reduced <em>again</em>, to a flat triangle.</li></ol></div>
+      <div><h3>United States, 1800s: the level circle</h3><ol>
+        <li>The theodolite is levelled, so it reads the horizontal angle at once. The light angle is not recorded.</li>
+        <li>An excess is <em>computed</em>, from the triangle’s size and a radius taken from Clarke’s spheroid of 1866.</li>
+        <li>What remains of the closure is treated as error and spread by adjustment.</li>
+        <li>Legendre’s theorem takes a third of the computed excess from each angle.</li></ol></div>
+    </div>
+    <p style="margin-top:12px">Two flat triangles are in use, and they are not the same. The <b>chord triangle</b> has straight sides through space: it is the light triangle’s counterpart at sea level. <b>Legendre’s triangle</b> has flat sides as long as the curved arcs. Delambre printed both, and in the first the shares are not equal:</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>Triangle 90 (Tome I, p. 536)</th><th class="n">Spherical angle</th><th class="n">Chord triangle</th><th class="n">share</th><th class="n">Mean angles</th><th class="n">share</th></tr></thead>
+      <tbody>
+      <tr><td>Rieupeyroux</td><td class="n">40° 1′ 11.05″</td><td class="n">10.65″</td><td class="n">0.40″</td><td class="n">10.47″</td><td class="n">0.58″</td></tr>
+      <tr><td>Rodez</td><td class="n">94° 21′ 12.97″</td><td class="n">12.03″</td><td class="n">0.94″</td><td class="n">12.39″</td><td class="n">0.58″</td></tr>
+      <tr><td>La Gaste</td><td class="n">45° 37′ 37.72″</td><td class="n">37.32″</td><td class="n">0.40″</td><td class="n">37.14″</td><td class="n">0.58″</td></tr>
+      <tr class="tot"><td>Sum</td><td class="n">180° 0′ 1.74″</td><td class="n">180° 0′ 0″</td><td class="n">1.74″</td><td class="n">180° 0′ 0″</td><td class="n">1.74″</td></tr>
+      </tbody></table></div>
+    <p>Both sets of shares are computed, and both rest on an assumed sphere. The angles as observed summed to 180° 0′ 4.14″: 2.40″ more than the computed excess, a remainder Delambre lists under <em>somme des erreurs</em>. His triangles, corner by corner, will follow in a separate simulation.</p>
+  </section>
+
+  <section class="panel prose">
+    <div class="ptitle"><span class="sec">§ VI.</span> Reading gravity, assuming a sphere</div>
+    <p>A bubble comes to rest square to gravity. Level therefore <em>is</em> gravity’s direction, and at a single station nothing can tell a tilted horizontal from a tilted plumb line, for they are one thing. Three theodolites are three samples of the gravity vector’s direction (not its strength), compared through the triangle of light.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>Read by the instrument</th><th>Supplied by the surveyor</th></tr></thead>
+      <tbody>
+      <tr><td>Level at each station: square to gravity there</td><td>That the three verticals meet at, or nearly at, one centre</td></tr>
+      <tr><td>The angle between two targets, turned about that vertical</td><td>The radius from which the excess is computed</td></tr>
+      <tr><td>One total for the triangle: the sum of three readings</td><td>That the total is shared in equal thirds</td></tr>
+      <tr><td>That the plumb lines are not all parallel, if the sum differs from 180° by more than its error</td><td>That the ground has the shape of the level surface</td></tr>
+      </tbody></table></div>
+    <p style="margin-top:12px">An observed excess is evidence of something: plumb lines that are all parallel cannot give one. But many sets of leans give the same total, and leans turned the other way give the same total again. A sphere is one shape that fits, and it must be tested by other means: many triangles, whose excess should then grow in step with their area; zenith distances from both ends of a line; or lengths alone, which need no plumb line at all.</p>
+  </section>
+
+  <section class="panel prose">
+    <div class="ptitle"><span class="sec">§ VII.</span> Methods</div>
+    <p>The light triangle is equilateral and fixed. Each disc’s normal is the station’s plumb line, leaned in the vertical plane through the triangle’s centre. The two sight lines are projected onto the disc and the angle between the projections is taken from their dot product; the formula in § III is used only as a check, and agrees to better than 10⁻⁹ degrees. The dial shows the same disc face on.</p>
+    <p>The leans are chosen by the reader. They are not data, and this page finds no value for the curvature of anything. The scale column divides each lean by s/(√3 R), with s = 100 km and R = 6,371 km.</p>
+    <p>Left out: refraction, unequal station heights, sideways leans, triangles of unequal sides, and reading error. The first three alter real corner shares and are the reason that shares must be observed and not supposed.</p>
+  </section>
+
+  <section class="panel">
+    <div class="ptitle"><span class="sec">§ VIII.</span> Error budget of a real reading</div>
+    <p class="cap">The figure is free of error. A real triangle is not, and these are the sizes to hold an observed excess against. For 100 km sides the sphere predicts 22″.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>Source</th><th class="n">Size (1σ)</th><th>Note</th></tr></thead>
+      <tbody>
+      <tr><td>One direction, US Survey</td><td class="n">± 0.49″</td><td>From a probable error of one-third of a second (p. 327), ÷ 0.6745</td></tr>
+      <tr><td>One angle, two directions</td><td class="n">± 0.70″</td><td>× √2</td></tr>
+      <tr><td>Sum of three angles</td><td class="n">± 1.21″</td><td>× √3, if the angles are independent</td></tr>
+      <tr><td>Excess of 22″, if observed</td><td class="n">18σ</td><td>From reading error alone; systematic errors are not included</td></tr>
+      <tr><td>Triangle 90, observed sum less 180°</td><td class="n">4.14″</td><td>No error is stated by Delambre; his remainder is 2.40″</td></tr>
+      <tr><td>Plumb line pulled 10″ by local mass</td><td class="n">≈ 0.1″</td><td>Effect on a direction whose target stands 0.5° from level: 10″ × tan 0.5°</td></tr>
+      <tr><td>Refraction, up and down</td><td class="n">≈ 0</td><td>On a level circle. It does enter a tilted circle and all zenith distances</td></tr>
+      <tr><td>Refraction, sideways</td><td class="n">not estimated</td><td>Enters the reading directly, and repetition does not remove it</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <details class="src">
+    <summary>Sources for this page (pages and quotes)</summary>
+    <ul>
+      <li><b>Light angles lie in tilted planes.</b> P. Méchain and J. B. J. Delambre, <i>Base du système métrique décimal</i>, Tome I (Paris, 1806), p. 112: the angles between signals are ones “qu’on observe toujours dans des plans inclinés”, and the zenith distance is needed to reduce them to the horizon.</li>
+      <li><b>The light triangle closes at 180°.</b> Same, p. 138: freed of refraction and reduced to the signal tops, “on auroit trois angles dans un même plan, et leur somme devroit être de 180º”. They preferred to reduce to the horizon, which gives spherical triangles summing to a little more than 180°. The general rule in § III is on the same page.</li>
+      <li><b>Triangle 90.</b> Same, <i>Tableau des triangles</i>, p. 536: observed, spherical, chord and mean angles. The shares are differences of the printed columns.</li>
+      <li><b>US practice.</b> C. A. Schott, <i>The Eastern Oblique Arc of the United States</i>, US Coast and Geodetic Survey Special Publication No. 7 (1902). P. 25: direction theodolites “in the great majority of cases”, repeating theodolites at the rest. P. 26: Legendre’s theorem used for the sides, with the excess computed as ab sin C / (2 ρ<sub>m</sub> ρ<sub>n</sub> sin 1″) from the radii of curvature; the position tables on the same page refer to Clarke’s spheroid of 1866. P. 327: probable error of an observed direction.</li>
+      <li><b>Sphere of 6,371 km.</b> H. Moritz, <a href="https://iag.dgfi.tum.de/media/archives/HB2000/part4/grs80_corr.htm">Geodetic Reference System 1980</a>: mean radius R₁ = 6 371 008.7714 m. Used only for the scale column and the 22″ comparison.</li>
+      <li><b>See also</b> <a href="../level-planes-excess/">Three level planes and the angle excess</a>, <a href="../survey-triangles-gauss-vs-tarski/">Gauss vs Tarski</a> and <a href="../deflection-chains/">Deflection of the vertical</a>.</li>
+    </ul>
+  </details>
+</div>
+<script>
+(function(){
+const $=i=>document.getElementById(i),S=106,CX=335,CY=128,T=32*Math.PI/180,D=180/Math.PI,Q=1.9,TIP=1.4,SW=2.8,LEN=5.6,END=16.8;
+const OR='var(--orange)',PU='var(--purple)',DI='var(--accent)',INK='var(--ink)',PL='var(--station)',MU='var(--muted)',REAL=100/Math.sqrt(3)/6371*D;
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],mul=(a,k)=>a.map(x=>x*k),add=(a,b)=>a.map((x,i)=>x+b[i]),unit=a=>mul(a,1/Math.hypot(...a)),sub=(a,b)=>add(a,mul(b,-1));
+const ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot(unit(a),unit(b)))));
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
+const rad=[90,210,330].map(g=>[Math.cos(g/D),0,Math.sin(g/D)]),P=rad.map(r=>mul(r,Q)),N=['A','B','C'];
+const normal=(i,a)=>add([0,Math.cos(a),0],mul(rad[i],Math.sin(a)));
+const frame=(i,up)=>{const p=P[i],u=sub(P[(i+1)%3],p),v=sub(P[(i+2)%3],p),pr=k=>unit(sub(k,mul(up,dot(k,up)))),pu=pr(u),pv=pr(v);return{p,u,v,pu,pv,full:ang(pu,pv)}};
+const deg=(x,k=1)=>{const r=Math.abs(x)<.5*10**-k?0:x;return(r<0?'−':'')+Math.abs(r).toFixed(k)+'°'};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,fig=$('fig');
+let tau=still?END:0,run=false,last=0,said=null,narrow=null;
+const lean=i=>+$('t'+i).value;
+function thirds(){
+  const ex=[0,1,2].map(i=>frame(i,normal(i,lean(i)/D)).full*D-60),e=ex[0]+ex[1]+ex[2],t=e/3;
+  const sup=Math.acos(Math.min(1,Math.tan(30/D)/Math.tan((60+t)/2/D)))*D;
+  ex.forEach((x,i)=>{$('e'+i).textContent=deg(x);$('f'+i).textContent=deg(t);$('g'+i).textContent=deg(t-x);$('h'+i).textContent=deg(lean(i),0);$('i'+i).textContent=deg(sup,1)});
+  const m=[0,1,2].map(i=>Math.abs(lean(i))),same=m[0]===m[1]&&m[1]===m[2],worst=Math.max(...ex.map(x=>Math.abs(t-x)));
+  $('verdict').textContent=e<.0005?'All plumb lines are parallel. There is no excess to divide.':same?`Three equal leans: here, and only here, does ε/3 give each corner its true share. The readings alone (total ${deg(e)}) could not have told you so.`:`The total is ${deg(e)}. Divided by three it is wrong by as much as ${deg(worst)} at a corner, and it reports three plumb lines leaning alike at ${deg(sup)} where none need do so.`;
+}
+function draw(){
+  const n=fig.clientWidth<520;if(n!==narrow){narrow=n;fig.setAttribute('viewBox',n?'40 0 600 610':'0 0 760 430')}
+  const w=+$('y').value/D,act=Math.min(2,Math.floor(tau/LEN)),done=tau>=END,idle=tau===0&&!run;
+  $('yo').textContent=deg(+$('y').value,0);
+  [0,1,2].forEach(i=>{const m=Math.abs(lean(i));$('a'+i).textContent=deg(lean(i),0);$('p'+i).textContent=Math.round(Math.tan(m/D)*100)+'%';$('m'+i).textContent=Math.round(m/REAL)+'×'});
+  const cam=p=>{const x=p[0]*Math.cos(w)+p[2]*Math.sin(w),z=-p[0]*Math.sin(w)+p[2]*Math.cos(w);return[x,p[1]*Math.cos(T)-z*Math.sin(T),z]};
+  const xy=p=>{const c=cam(p);return[(CX+S*c[0]).toFixed(1),(CY-S*c[1]).toFixed(1)]};
+  const pts=l=>l.map(p=>xy(p).join(',')).join(' ');
+  const line=(l,c,k,d)=>`<polyline points="${pts(l)}" style="fill:none;stroke:${c}" stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round"${d?' stroke-dasharray="6 5"':''}/>`;
+  const poly=(l,c,o)=>`<polygon points="${pts(l)}" style="fill:${c}" fill-opacity="${o}"/>`;
+  let o='',top='',ls=0,ds=0,msg='',dial;
+  [0,1,2].sort((a,b)=>cam(P[a])[2]-cam(P[b])[2]).forEach(i=>{
+    const la0=lean(i)/D,loc=tau-i*LEN,tip=ease(clamp(loc/TIP)),sw=ease(clamp((loc-TIP-.2)/SW)),on=i===act&&!done&&!idle;
+    const up=normal(i,la0*tip),pl=normal(i,la0),{p,u,pu,pv,full}=frame(i,up),c=sub(p,mul(up,.32));
+    const e=unit(sub(pv,mul(pu,dot(pu,pv)))),at=g=>add(mul(pu,Math.cos(g)),mul(e,Math.sin(g))),g=full*sw,h=at(g),d=unit(sub(h,mul(up,h[1]/up[1])));
+    const lr=sw>0?Math.min(ang(u,d),g):0,s=x=>sw>0?deg(x*D):'–';ls+=lr;ds+=g;
+    $('l'+i).textContent=s(lr);$('x'+i).textContent=s(g-lr);$('d'+i).textContent=s(g);
+    const R=.7,disc=[],wd=(a,b)=>[c,...Array.from({length:25},(_,k)=>add(c,mul(at(a+(b-a)*k/24),R)))];
+    for(let k=0;k<=48;k++)disc.push(add(c,mul(at(k/48*2*Math.PI),R)));
+    o+=line([sub(p,mul(pl,.32)),sub(p,mul(pl,1.6))],PL,on?2.4:1.5,true)+poly(disc,DI,on?.26:.15)+line(disc,DI,on?2.2:1.2);
+    if(sw>0)o+=poly(wd(0,lr),OR,.75)+(g-lr>.002?poly(wd(lr,g),PU,.85):'');
+    top+=line([c,p],INK,3.5);
+    if(on&&loc>TIP){const end=add(p,mul(d,1.5*Q/dot(d,mul(rad[i],-1)))),q=xy(end);top+=line([p,end],OR,3.5)+`<circle cx="${q[0]}" cy="${q[1]}" r="5" style="fill:${OR}"/>`}
+    top+=line([sub(p,mul(d,.12)),add(p,mul(d,.32))],INK,7);
+    const q=xy(p),sg=cam(p)[0]>=-.3?1:-1;
+    top+=`<text x="${+q[0]+sg*92}" y="${+q[1]+5}" font-size="19" font-weight="700" text-anchor="middle">${N[i]}</text>`;
+    if(i===act)dial=[i,lr,g,full];
+    if(on)msg=loc<TIP?`${N[i]}: the disc is levelled square to its own plumb line.`:`${N[i]}: the telescope swings from ${N[(i+1)%3]} to ${N[(i+2)%3]}.`;
+  });
+  const cq=xy([0,0,0]);
+  o+=line([P[0],P[1],P[2],P[0]],OR,2)+`<text x="${cq[0]}" y="${+cq[1]-4}" font-size="14.5" font-style="italic" text-anchor="middle" style="fill:${MU}">the light triangle</text><text x="${cq[0]}" y="${+cq[1]+(narrow?22:15)}" font-size="14.5" font-style="italic" text-anchor="middle" style="fill:${MU}">180°</text>`+top;
+  const X=narrow?340:672,Y=narrow?492:300,r=72,[di,lr,g,full]=dial,b0=-full/2,pt=(a,k)=>`${(X+k*Math.sin(a)).toFixed(1)} ${(Y-k*Math.cos(a)).toFixed(1)}`;
+  const sec=(a,b,c,op)=>b-a>.002?`<path d="M${X} ${Y} L${pt(a,r)} A${r} ${r} 0 0 1 ${pt(b,r)} Z" style="fill:${c}" fill-opacity="${op}"/>`:'';
+  o+=`<circle cx="${X}" cy="${Y}" r="${r}" style="fill:${DI};stroke:${DI}" fill-opacity=".13" stroke-width="1.4"/>`+sec(b0,b0+lr,OR,.75)+sec(b0+lr,b0+g,PU,.85);
+  for(let k=0;k<36;k++){const a=b0+k*10/D,m=pt(a,r).split(' '),n=pt(a,r+(k%3?4:8)).split(' ');o+=`<line x1="${m[0]}" y1="${m[1]}" x2="${n[0]}" y2="${n[1]}" style="stroke:var(--ink)" stroke-width=".8"/>`}
+  const hd=pt(b0+g,r+2).split(' ');
+  o+=`<line x1="${X}" y1="${Y}" x2="${hd[0]}" y2="${hd[1]}" style="stroke:var(--ink)" stroke-width="2.6" stroke-linecap="round"/><text x="${X}" y="${Y+34}" font-size="18" font-weight="700" text-anchor="middle">${deg(g*D)}</text><text x="${X}" y="${Y+102}" font-size="14.5" font-style="italic" text-anchor="middle">Disc ${N[di]}, face on</text>`;
+  if(done)msg=`The light angles sum to ${deg(ls*D)}; the discs read ${deg(ds*D)}.`;
+  if(idle)msg='Press Play to level each disc and take its reading.';
+  $('sc').innerHTML=o;const z=x=>ls?deg(x*D):'–';$('ls').textContent=z(ls);$('xs').textContent=z(ds-ls);$('ds').textContent=z(ds);
+  if(msg!==said){said=msg;$('say').textContent=msg}
+  $('play').textContent=run?'Pause':done?'Play again':'Play';
+  document.querySelectorAll('[data-j]').forEach(b=>b.classList.toggle('on',!done&&!idle&&+b.dataset.j===act));
+  const now=[0,1,2].map(lean).join();document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===now));
+}
+function tick(n){if(!run)return;if(last)tau=Math.min(END,tau+Math.min(.1,(n-last)/1000));last=n;if(tau>=END)run=false;draw();if(run)requestAnimationFrame(tick)}
+function go(){const was=run;run=true;last=0;if(!was)requestAnimationFrame(tick);draw()}
+$('play').onclick=()=>{if(run){run=false;draw()}else{if(tau>=END)tau=0;go()}};
+document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{tau=+b.dataset.j*LEN;go()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{b.dataset.p.split(',').forEach((v,i)=>$('t'+i).value=v);run=false;tau=END;draw();thirds()});
+['t0','t1','t2'].forEach(i=>$(i).addEventListener('input',()=>{draw();thirds()}));$('y').addEventListener('input',draw);
+let grab=null;
+fig.addEventListener('pointerdown',e=>{grab={x:e.clientX,y:+$('y').value};fig.setPointerCapture(e.pointerId)});
+fig.addEventListener('pointermove',e=>{if(!grab)return;$('y').value=Math.max(-30,Math.min(30,Math.round(grab.y+(e.clientX-grab.x)*.25)));draw()});
+['pointerup','pointercancel'].forEach(x=>fig.addEventListener(x,()=>grab=null));
+new ResizeObserver(draw).observe(fig);
+if(!still&&'IntersectionObserver'in window){const seen=new IntersectionObserver(en=>{if(en.some(x=>x.isIntersecting)){seen.disconnect();if(tau===0&&!run)go()}},{threshold:.5});seen.observe(fig)}
+window.__reading=(i,l)=>frame(i,normal(i,l/D)).full*D;
+draw();thirds();
+})();
+</script>
+</body>
+</html>
